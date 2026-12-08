@@ -39,8 +39,8 @@ typedef enum {
    ICOPY,
    BRA,
    BSR,
-   BEQ,
-   BNE,
+   BZ,
+   BNZ,
    IEQ,
    INEQ,
    ILT,
@@ -49,6 +49,7 @@ typedef enum {
    IGE,
    ILDI,
    IADD,
+   IADDI,
    ISUB,
    IMUL,
    IDIV
@@ -56,6 +57,6 @@ typedef enum {
 
 int vm_init(VM *vm, size_t heap_mb, int argc, char **argv);
 void vm_free(VM *vm);
-void vm_exec(VM *vm, const INSTRUCTION *code);
+INTEGER vm_exec(VM *vm, const INSTRUCTION *code);
 
 #endif
