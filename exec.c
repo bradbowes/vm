@@ -19,13 +19,13 @@ static void print_ins (INSTRUCTION i) {
       printf("%s\n", "RET");
       break;
    case ARG:
-      printf("%s %d %d\n", "ARG", DST(i), SRC1(i));
+      printf("%s I%d IA%d\n", "ARG", DST(i), SRC1(i));
       break;
    case LOCAL:
       printf("%s %d\n", "LOCAL", DST(i));
       break;
    case COPY:
-      printf("%s %d %d\n", "COPY", DST(i), SRC1(i));
+      printf("%s IA%d I%d\n", "COPY", DST(i), SRC1(i));
       break;
    case BRA:
       printf("%s %d\n", "BRA", OFF24(i));
@@ -34,73 +34,115 @@ static void print_ins (INSTRUCTION i) {
       printf("%s %d\n", "BSR", OFF24(i));
       break;
    case BZ:
-      printf("%s %d %d\n", "BZ", DST(i), IMM16(i));
+      printf("%s I%d %d\n", "BZ", DST(i), IMM16(i));
       break;
    case BNZ:
-      printf("%s %d %d\n", "BNZ", DST(i), IMM16(i));
+      printf("%s I%d %d\n", "BNZ", DST(i), IMM16(i));
       break;
    case INC:
-      printf("%s %d %d\n", "ADDI", DST(i), IMM16(i));
+      printf("%s I%d %d\n", "ADDI", DST(i), IMM16(i));
       break;
    case DEC:
-      printf("%s %d %d\n", "DEC", DST(i), IMM16(i));
+      printf("%s I%d %d\n", "DEC", DST(i), IMM16(i));
       break;
    case LDI:
-      printf("%s %d %d\n", "LDI", DST(i), IMM16(i));
+      printf("%s I%d %d\n", "LDI", DST(i), IMM16(i));
       break;
    case LDK:
-      printf("%s %d %d\n", "LDK", DST(i), IMM16(i));
+      printf("%s I%d %d\n", "LDK", DST(i), IMM16(i));
       break;
    case EQ:
-      printf("%s %d %d %d\n", "EQ", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "EQ", DST(i), SRC1(i), SRC2(i));
       break;
    case NEQ:
-      printf("%s %d %d %d\n", "NEQ", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "NEQ", DST(i), SRC1(i), SRC2(i));
       break;
    case LT:
-      printf("%s %d %d %d\n", "LT", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "LT", DST(i), SRC1(i), SRC2(i));
       break;
    case LE:
-      printf("%s %d %d %d\n", "LE", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "LE", DST(i), SRC1(i), SRC2(i));
       break;
    case GT:
-      printf("%s %d %d %d\n", "GT", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "GT", DST(i), SRC1(i), SRC2(i));
       break;
    case GE:
-      printf("%s %d %d %d\n", "GE", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "GE", DST(i), SRC1(i), SRC2(i));
       break;
    case ADD:
-      printf("%s %d %d %d\n", "ADD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "ADD", DST(i), SRC1(i), SRC2(i));
       break;
    case SUB:
-      printf("%s %d %d %d\n", "SUB", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "SUB", DST(i), SRC1(i), SRC2(i));
       break;
    case MUL:
-      printf("%s %d %d %d\n", "MUL", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "MUL", DST(i), SRC1(i), SRC2(i));
       break;
    case DIV:
-      printf("%s %d %d %d\n", "DIV", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "DIV", DST(i), SRC1(i), SRC2(i));
       break;
    case MOD:
-      printf("%s %d %d %d\n", "MOD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "MOD", DST(i), SRC1(i), SRC2(i));
       break;
    case AND:
-      printf("%s %d %d %d\n", "MOD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "AND", DST(i), SRC1(i), SRC2(i));
       break;
    case OR:
-      printf("%s %d %d %d\n", "MOD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "OR", DST(i), SRC1(i), SRC2(i));
       break;
    case XOR:
-      printf("%s %d %d %d\n", "MOD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "XOR", DST(i), SRC1(i), SRC2(i));
       break;
    case SHL:
-      printf("%s %d %d %d\n", "MOD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "SHL", DST(i), SRC1(i), SRC2(i));
       break;
    case SHR:
-      printf("%s %d %d %d\n", "MOD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "SHR", DST(i), SRC1(i), SRC2(i));
       break;
    case ASR:
-      printf("%s %d %d %d\n", "MOD", DST(i), SRC1(i), SRC2(i));
+      printf("%s I%d I%d I%d\n", "ASR", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FARG: 
+      printf("%s F%d FA%d\n", "FARG", DST(i), SRC1(i));
+      break;
+   case FLOCAL:
+      printf("%s %d\n", "FLOCAL", DST(i));
+      break;
+   case FCOPY:
+      printf("%s FA%d F%d\n", "FCOPY", DST(i), SRC1(i));
+      break;
+   case FLDK:
+      printf("%s F%d %d\n", "FLDK", DST(i), IMM16(i));
+      break;
+   case FEQ:
+      printf("%s I%d F%d F%d\n", "FEQ", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FNEQ:
+      printf("%s I%d F%d F%d\n", "FNEQ", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FLT:
+      printf("%s I%d F%d F%d\n", "FLT", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FLE:
+      printf("%s I%d F%d F%d\n", "FLE", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FGT:
+      printf("%s I%d F%d F%d\n", "FGT", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FGE:
+      printf("%s I%d F%d F%d\n", "FGE", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FADD:
+      printf("%s F%d F%d F%d\n", "FADD", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FSUB:
+      printf("%s F%d F%d F%d\n", "FSUB", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FMUL:
+      printf("%s F%d F%d F%d\n", "FMUL", DST(i), SRC1(i), SRC2(i));
+      break;
+   case FDIV:
+      printf("%s F%d F%d F%d\n", "FDIV", DST(i), SRC1(i), SRC2(i));
       break;
    default:
       printf("UNKNOWN (0x%08x)\n", i);
@@ -123,16 +165,14 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
    while (true) {
       INSTRUCTION i = *ip++;
       
-      /*
-      printf("%lld %lld %lld %lld\n", ifp[0], ifp[1], ifp[2], ifp[3]);
-      print_ins(i);
-      getchar();
-      */
-      
       switch (OP(i)) {
       case HALT:
          return ifp[0];
       case RET:
+         if (__builtin_expect (rsp <= vm->rstack, 0)) {
+            fprintf(stderr, "Stack underflow\n");
+            exit(1);
+         } 
          isp = ifp;
          fsp = ffp;
          psp = pfp;
@@ -167,12 +207,24 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case BNZ:
          if (ifp[DST(i)] != 0) ip += IMM16(i);
          break;
-      case INC:
-         ifp[DST(i)] += IMM16(i);
+      case INC: {
+         INTEGER result;
+         if (__builtin_add_overflow(ifp[DST(i)], IMM16(i), &result)) {
+            fprintf(stderr, "Addition overflow\n");
+            exit(1);
+         } else
+            ifp[DST(i)] = result;
          break;
-      case DEC:
-         ifp[DST(i)] -= IMM16(i);
+      }
+      case DEC: {
+         INTEGER result;
+         if (__builtin_sub_overflow(ifp[DST(i)], IMM16(i), &result)) {
+            fprintf(stderr, "Subtraction overflow\n");
+            exit(1);
+         } else
+            ifp[DST(i)] = result;
          break;
+      }
       case LDI:
          ifp[DST(i)] = IMM16(i);
          break;
@@ -197,20 +249,38 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case GE:
          ifp[DST(i)] = ifp[SRC1(i)] >= ifp[SRC2(i)];
          break;
-      case ADD:
-         ifp[DST(i)] = ifp[SRC1(i)] + ifp[SRC2(i)];
+      case ADD: {
+         INTEGER result;
+         if (__builtin_add_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
+            fprintf(stderr, "Addition overflow\n");
+            exit(1);
+         } else
+            ifp[DST(i)] = result;
          break;
-      case SUB:
-         ifp[DST(i)] = ifp[SRC1(i)] - ifp[SRC2(i)];
+      }
+      case SUB: {
+         INTEGER result;
+         if (__builtin_sub_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
+            fprintf(stderr, "Subtraction overflow\n");
+            exit(1);
+         } else
+            ifp[DST(i)] = result;
          break;
-      case MUL:
-         ifp[DST(i)] = ifp[SRC1(i)] * ifp[SRC2(i)];
+      }
+      case MUL: {
+         INTEGER result;
+         if (__builtin_mul_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
+            fprintf(stderr, "Multiplication overflow\n");
+            exit(1);
+         } else
+            ifp[DST(i)] = result;
          break;
+      }  
       case DIV: {
          INTEGER m = ifp[SRC1(i)];
          INTEGER n = ifp[SRC2(i)];
          if (__builtin_expect (n == 0, 0)) {
-            fprintf(stderr, "DIVIDE BY ZERO\n");
+            fprintf(stderr, "Divide by zero\n");
             exit(1);
          }
          if (__builtin_expect (m == INT64_MIN && n == -1, 0))
@@ -223,7 +293,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          INTEGER m = ifp[SRC1(i)];
          INTEGER n = ifp[SRC2(i)];
          if (__builtin_expect (n == 0, 0)) {
-            fprintf(stderr, "DIVIDE BY ZERO\n");
+            fprintf(stderr, "Divide by zero\n");
             exit(1);
          }
          if (__builtin_expect (m == INT64_MIN && n == -1, 0))
