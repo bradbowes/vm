@@ -22,46 +22,60 @@
 
 #define halt_()                     (ENC_J(HALT, 0))
 #define ret_()                      (ENC_J(RET, 0))
-#define iarg_(dst, src)             (ENC_R(IARG, dst, src, 0))
-#define iloc_(n)                    (ENC_R(ILOC, n, 0, 0))
-#define icopy_(dst, src)            (ENC_R(ICOPY, dst, src, 0))
+#define arg_(dst, src)              (ENC_R(ARG, dst, src, 0))
+#define local_(n)                   (ENC_R(LOCAL, n, 0, 0))
+#define copy_(dst, src)             (ENC_R(COPY, dst, src, 0))
 #define bra_(offset)                (ENC_J(BRA, offset))
 #define bsr_(offset)                (ENC_J(BSR, offset))
 #define bz_(dst, offset)            (ENC_I(BZ, dst, offset))
 #define bnz_(dst, offset)           (ENC_I(BNZ, dst, offset))
-#define ieq_(dst, src1, src2)       (ENC_R(IEQ, dst, src1, src2))
-#define ineq_(dst, src1, src2)      (ENC_R(INEQ, dst, src1, src2))
-#define ilt_(dst, src1, src2)       (ENC_R(ILT, dst, src1, src2))
-#define ile_(dst, src1, src2)       (ENC_R(ILE, dst, src1, src2))
-#define igt_(dst, src1, src2)       (ENC_R(IGT, dst, src1, src2))
-#define ige_(dst, src1, src2)       (ENC_R(IGE, dst, src1, src2))
-#define ildi_(dst, imm)             (ENC_I(ILDI, dst, imm))
-#define iadd_(dst, src1, src2)      (ENC_R(IADD, dst, src1, src2))
-#define isub_(dst, src1, src2)      (ENC_R(ISUB, dst, src1, src2))
-#define imul_(dst, src1, src2)      (ENC_R(IMUL, dst, src1, src2))
-#define idiv_(dst, src1, src2)      (ENC_R(IDIV, dst, src1, src2))
-#define iaddi_(dst, imm)            (ENC_I(IADDI, dst, imm))
+#define eq_(dst, src1, src2)        (ENC_R(EQ, dst, src1, src2))
+#define neq_(dst, src1, src2)       (ENC_R(NEQ, dst, src1, src2))
+#define lt_(dst, src1, src2)        (ENC_R(LT, dst, src1, src2))
+#define le_(dst, src1, src2)        (ENC_R(LE, dst, src1, src2))
+#define gt_(dst, src1, src2)        (ENC_R(GT, dst, src1, src2))
+#define ge_(dst, src1, src2)        (ENC_R(GE, dst, src1, src2))
+#define ldi_(dst, imm)              (ENC_I(LDI, dst, imm))
+#define add_(dst, src1, src2)       (ENC_R(ADD, dst, src1, src2))
+#define sub_(dst, src1, src2)       (ENC_R(SUB, dst, src1, src2))
+#define mul_(dst, src1, src2)       (ENC_R(MUL, dst, src1, src2))
+#define div_(dst, src1, src2)       (ENC_R(DIV, dst, src1, src2))
+#define inc_(dst, imm)              (ENC_I(INC, dst, imm))
+
 
 INSTRUCTION *code = (INSTRUCTION[]) {
-   iloc_(4),            // 3 local stack slots
-   ildi_(0, 1),         // acc = 1
-   ildi_(1, 1),         // i = 1
-   ildi_(2, 5),         // top = 5
-   ige_(3, 1, 2),       // cmp = i >= top
-   bnz_(3, 3),          // cmp ? done
-   iaddi_(1, 1),        // i = i + 1;
-   imul_(0, 1, 0),      // acc = i * acc
-   bra_(-5),            // loop
-   halt_()              // done
+   bra_(14),
+   local_(3),           // reserve r0 (n), r1 (cmp / n-1), r2 (rec result)
+   ldi_(1, 1),
+   gt_(1, 0, 1),        // r1 = (n > 1)
+   bnz_(1, 2),          // if (n > 1) recurse
+   ldi_(0, 1),          // return 1 in r0
+   ret_(),
+   copy_(1, 0),         // wait: r1 = r0 (or use iaddi on a copy: r1 = n - 1)
+   ldi_(1, 1),
+   sub_(1, 0, 1),       // r1 = n - 1
+   arg_(0, 1),          // pass arg0 = n - 1 to callee's r0
+   bsr_(-11),           // call fact(n - 1)
+   copy_(2, 0),         // r2 = callee's return value (isp[0])
+   mul_(0, 0, 2),       // r0 = n * fact(n - 1)
+   ret_(),
+   local_(2),           // r0 = arg/result, r1 = temp
+   ldi_(1, 5),          // 5!
+   arg_(0, 1),          // arg0 = 5
+   bsr_(-18),           // call fact(5)
+   copy_(0, 0),         // r0 = result (120)
+   halt_()
 };
+
 
 int main(int argc, char **argv) {
    VM vm;
    if (vm_init(&vm, 0, argc, argv) != 0) {
-      perror("init failed");
+      fprintf(stderr, "VM initialization failed\n");
       exit(1);
    }
    
-   printf("%lld\n", vm_exec(&vm, code));
+   printf("%lld\n", vm_exec(&vm, code, NULL));
+   vm_free(&vm);
    return 0;
 }
