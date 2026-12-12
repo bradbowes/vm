@@ -229,7 +229,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = IMM16(i);
          break;
       case LDK:
-         ifp[DST(i)] = data->i[IMM16(i)];
+         ifp[DST(i)] = data->i[(uint16_t)IMM16(i)];
          break;
       case EQ:
          ifp[DST(i)] = ifp[SRC1(i)] == ifp[SRC2(i)];
@@ -283,9 +283,10 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
             fprintf(stderr, "Divide by zero\n");
             exit(1);
          }
-         if (__builtin_expect (m == INT64_MIN && n == -1, 0))
-            ifp[DST(i)] = INT64_MIN;
-         else
+         if (__builtin_expect (m == INT64_MIN && n == -1, 0)) {
+            fprintf(stderr, "Division overflow\n");
+            exit(1);
+         } else
             ifp[DST(i)] = m / n;
          break;
       }
@@ -353,7 +354,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ffp[DST(i)] = fsp[SRC1(i)];
          break;
       case FLDK:
-         ffp[DST(i)] = data->f[IMM16(i)];
+         ffp[DST(i)] = data->f[(uint16_t)IMM16(i)];
          break;
       case FEQ:
          ifp[DST(i)] = ffp[SRC1(i)] == ffp[SRC2(i)];
