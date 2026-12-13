@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 #include "vm.h"
 
 #define OP(i)     ((BYTE)((i) & 0xFF))
@@ -144,6 +145,7 @@ static void print_ins (INSTRUCTION i) {
    case FDIV:
       printf("%s F%d F%d F%d\n", "FDIV", DST(i), SRC1(i), SRC2(i));
       break;
+      
    default:
       printf("UNKNOWN (0x%08x)\n", i);
       break;
@@ -212,8 +214,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          if (__builtin_add_overflow(ifp[DST(i)], IMM16(i), &result)) {
             fprintf(stderr, "Addition overflow\n");
             exit(1);
-         } else
-            ifp[DST(i)] = result;
+         }
+         ifp[DST(i)] = result;
          break;
       }
       case DEC: {
@@ -221,8 +223,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          if (__builtin_sub_overflow(ifp[DST(i)], IMM16(i), &result)) {
             fprintf(stderr, "Subtraction overflow\n");
             exit(1);
-         } else
-            ifp[DST(i)] = result;
+         }
+         ifp[DST(i)] = result;
          break;
       }
       case LDI:
@@ -254,8 +256,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          if (__builtin_add_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
             fprintf(stderr, "Addition overflow\n");
             exit(1);
-         } else
-            ifp[DST(i)] = result;
+         }
+         ifp[DST(i)] = result;
          break;
       }
       case SUB: {
@@ -263,8 +265,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          if (__builtin_sub_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
             fprintf(stderr, "Subtraction overflow\n");
             exit(1);
-         } else
-            ifp[DST(i)] = result;
+         }
+         ifp[DST(i)] = result;
          break;
       }
       case MUL: {
@@ -272,8 +274,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          if (__builtin_mul_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
             fprintf(stderr, "Multiplication overflow\n");
             exit(1);
-         } else
-            ifp[DST(i)] = result;
+         }
+         ifp[DST(i)] = result;
          break;
       }  
       case DIV: {
@@ -286,8 +288,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          if (__builtin_expect (m == INT64_MIN && n == -1, 0)) {
             fprintf(stderr, "Division overflow\n");
             exit(1);
-         } else
-            ifp[DST(i)] = m / n;
+         }
+         ifp[DST(i)] = m / n;
          break;
       }
       case MOD: {
@@ -344,6 +346,28 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
             ifp[DST(i)] = (INTEGER)((m >> n) | (-(m >> 63) << (64 - n)));
          break;
       }
+      case NEG: {
+         INTEGER result;
+         if (__builtin_sub_overflow(0, ifp[SRC1(i)], &result)) {
+            fprintf(stderr, "Negation overflow\n");
+            exit(1);
+         } else
+            ifp[DST(i)] = result;
+         break;
+      }
+      case NOT:
+         ifp[DST(i)] = (INTEGER)(~(WORD)ifp[SRC1(i)]);
+         break;
+      case ABS: {
+         INTEGER n = ifp[SRC1(i)];
+         INTEGER result;
+         if (__builtin_sub_overflow(0, n, &result)) {
+            fprintf(stderr, "ABS overflow\n");
+            exit(1);
+         }
+         ifp[DST(i)] = n < 0 ? result : n;
+         break; 
+      } 
       case FARG: 
          fsp[DST(i)] = ffp[SRC1(i)];
          break;
@@ -392,7 +416,79 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          }
          ffp[DST(i)] = m / n;
       }
-      
+      case FNEG:
+         ffp[DST(i)] = ffp[SRC1(i)];
+         break;
+      case FABS:
+         ffp[DST(i)] = fabs(ffp[SRC1(i)]);
+         break;
+      case ACOS:
+         ffp[DST(i)] = acos(ffp[SRC1(i)]);
+         break;
+      case ASIN:
+         ffp[DST(i)] = asin(ffp[SRC1(i)]);
+         break;
+      case ATAN:
+         ffp[DST(i)] = atan(ffp[SRC1(i)]);
+         break;
+      case ATAN2:
+         ffp[DST(i)] = atan2(ffp[SRC1(i)], ffp[SRC2(i)]);
+         break;
+      case COS:
+         ffp[DST(i)] = cos(ffp[SRC1(i)]);
+         break;
+      case COSH:
+         ffp[DST(i)] = cosh(ffp[SRC1(i)]);
+         break;
+      case SIN:
+         ffp[DST(i)] = sin(ffp[SRC1(i)]);
+         break;
+      case SINH:
+         ffp[DST(i)] = sinh(ffp[SRC1(i)]);
+         break;
+      case TAN:
+         ffp[DST(i)] = tan(ffp[SRC1(i)]);
+         break;
+      case TANH:
+         ffp[DST(i)] = tanh(ffp[SRC1(i)]);
+         break;
+      case SQRT:
+         ffp[DST(i)] = sqrt(ffp[SRC1(i)]);
+         break;
+      case LOG:
+         ffp[DST(i)] = log(ffp[SRC1(i)]);
+         break;
+      case EXP:
+         ffp[DST(i)] = exp(ffp[SRC1(i)]);
+         break;
+      case POW:
+         ffp[DST(i)] = pow(ffp[SRC1(i)], ffp[SRC2(i)]);
+         break;
+      case FLOOR:
+         ffp[DST(i)] = floor(ffp[SRC1(i)]);
+         break;
+      case CEIL:
+         ffp[DST(i)] = ceil(ffp[SRC1(i)]);
+         break;
+      case TRUNC:
+         ffp[DST(i)] = trunc(ffp[SRC1(i)]);
+         break;
+      case ROUND:
+         ffp[DST(i)] = round(ffp[SRC1(i)]);
+         break;
+      case I2F:
+         ffp[DST(i)] = (REAL)ifp[SRC1(i)];
+         break;
+      case F2I: {
+         REAL x = ffp[SRC1(i)];
+         if (__builtin_expect(!(x >= -9223372036854775808.0 &&
+                                x < 9223372036854775808.0), 0)) {
+            fprintf(stderr, "Float to integer overflow\n");
+            exit(1);
+         }
+         ifp[DST(i)] = (INTEGER)x;
+         break;
+      }        
       }
    }
 }
