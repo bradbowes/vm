@@ -103,7 +103,7 @@ static void print_ins (INSTRUCTION i) {
    case ASR:
       printf("%s I%d I%d I%d\n", "ASR", DST(i), SRC1(i), SRC2(i));
       break;
-   case FARG: 
+   case FARG:
       printf("%s F%d FA%d\n", "FARG", DST(i), SRC1(i));
       break;
    case FLOCAL:
@@ -145,7 +145,7 @@ static void print_ins (INSTRUCTION i) {
    case FDIV:
       printf("%s F%d F%d F%d\n", "FDIV", DST(i), SRC1(i), SRC2(i));
       break;
-      
+
    default:
       printf("UNKNOWN (0x%08x)\n", i);
       break;
@@ -163,10 +163,10 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
    REAL *fsp = ffp;
    POINTER *psp = pfp;
    FRAME *rsp = vm->rstack;
-   
+
    while (true) {
       INSTRUCTION i = *ip++;
-      
+
       switch (OP(i)) {
       case HALT:
          return ifp[0];
@@ -174,7 +174,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          if (__builtin_expect (rsp <= vm->rstack, 0)) {
             fprintf(stderr, "Stack underflow\n");
             exit(1);
-         } 
+         }
          isp = ifp;
          fsp = ffp;
          psp = pfp;
@@ -277,7 +277,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          }
          ifp[DST(i)] = result;
          break;
-      }  
+      }
       case DIV: {
          INTEGER m = ifp[SRC1(i)];
          INTEGER n = ifp[SRC2(i)];
@@ -328,7 +328,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          WORD n = (WORD)ifp[SRC2(i)] & 63;
          ifp[DST(i)] = (INTEGER)(m << n);
          break;
-      } 
+      }
       case SHR: {
          /* Logical right shift (zero-fill, implicit unsigned) */
          WORD m = (WORD)ifp[SRC1(i)];
@@ -366,9 +366,9 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
             exit(1);
          }
          ifp[DST(i)] = n < 0 ? result : n;
-         break; 
-      } 
-      case FARG: 
+         break;
+      }
+      case FARG:
          fsp[DST(i)] = ffp[SRC1(i)];
          break;
       case FLOCAL:
@@ -488,7 +488,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          }
          ifp[DST(i)] = (INTEGER)x;
          break;
-      }        
+      }
       }
    }
 }

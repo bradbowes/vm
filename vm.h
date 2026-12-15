@@ -107,7 +107,7 @@ typedef enum {
    ROUND,
    I2F,
    F2I
-   
+
 } OP_CODE;
 
 int vm_init(VM *vm, size_t heap_mb, int argc, char **argv);
