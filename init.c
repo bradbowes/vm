@@ -25,7 +25,7 @@ int vm_init(VM *vm, size_t heap_mb, int argc, char **argv) {
    BYTE *raw = mmap(NULL, total_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON,
                     -1, 0);
    if (raw == MAP_FAILED) return -1;
-   vm->stack_mem = raw;
+   vm->stack = raw;
    vm->stack_size = total_size;
 
    BYTE *cursor = raw;
@@ -60,8 +60,8 @@ fail:
 }
 
 void vm_free (VM *vm) {
-   if (!vm || !vm->stack_mem) return;
-   munmap(vm->stack_mem, vm->stack_size);
+   if (!vm || !vm->stack) return;
+   munmap(vm->stack, vm->stack_size);
    memset(vm, 0, sizeof(VM));
 }
 

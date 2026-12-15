@@ -31,7 +31,7 @@ void print_ins (INSTRUCTION i) {
       printf("%s I%d %d\n", "BNZ", DST(i), IMM16(i));
       break;
    case INC:
-      printf("%s I%d %d\n", "INC, DST(i), IMM16(i));
+      printf("%s I%d %d\n", "INC", DST(i), IMM16(i));
       break;
    case DEC:
       printf("%s I%d %d\n", "DEC", DST(i), IMM16(i));

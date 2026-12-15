@@ -32,8 +32,9 @@ typedef struct {
    FRAME                   * rstack;
    int                     argc;
    char                    ** argv;
+   BYTE                    * heap;
    size_t                  heap_size;
-   BYTE                    * stack_mem;
+   BYTE                    * stack;
    size_t                  stack_size;
 } VM;
 
@@ -106,10 +107,22 @@ typedef enum : BYTE {
    TRUNC,
    ROUND,
    I2F,
-   F2I
+   F2I,
+   PARG,
+   PLOCAL,
+   PCOPY,
+   PLDI,
+   PSTI,
+   PLDF,
+   PSTF,
+   PLDP,
+   PSTP,
+   PLDB,
+   PSTB,
+   ALLOC,
+   ALLOCI
 } OP_CODE;
 
-_Static_assert(F2I <= UINT8_MAX, "OP_CODE exceeds 1-byte range");
 
 #define OP(i)     ((OP_CODE)((i) & 0xFF))
 #define DST(i)    ((BYTE)(((i) >> 8) & 0xFF))

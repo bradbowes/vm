@@ -2,7 +2,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 #include "vm.h"
+
+static inline void fail(const char *msg) {
+   fprintf(stderr, "%s\n", msg);
+   exit(1);
+}
+
+static inline void check_null(const void* p) {
+   if (__builtin_expect(p == NULL, 0))
+      fail ("NULL pointer dereference");
+}
+
+static inline void check_zero(INTEGER n) {
+   if (__builtin_expect (n == 0, 0))
+      fail("Divide by zero");
+}
 
 INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
 
@@ -16,6 +32,9 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
    POINTER *psp = pfp;
    FRAME *rsp = vm->rstack;
 
+   POINTER heap_ptr = vm->heap;
+   const POINTER top_of_heap = heap_ptr + vm->heap_size;
+
    while (true) {
       INSTRUCTION i = *ip++;
 
@@ -23,10 +42,6 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case HALT:
          return ifp[0];
       case RET:
-         if (__builtin_expect (rsp <= vm->rstack, 0)) {
-            fprintf(stderr, "Stack underflow\n");
-            exit(1);
-         }
          isp = ifp;
          fsp = ffp;
          psp = pfp;
@@ -63,19 +78,17 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          break;
       case INC: {
          INTEGER result;
-         if (__builtin_add_overflow(ifp[DST(i)], IMM16(i), &result)) {
-            fprintf(stderr, "Addition overflow\n");
-            exit(1);
-         }
+         INTEGER delta = IMM16(i);
+         if (__builtin_add_overflow(ifp[DST(i)], delta, &result))
+            fail("Addition overflow");
          ifp[DST(i)] = result;
          break;
       }
       case DEC: {
          INTEGER result;
-         if (__builtin_sub_overflow(ifp[DST(i)], IMM16(i), &result)) {
-            fprintf(stderr, "Subtraction overflow\n");
-            exit(1);
-         }
+         INTEGER delta = IMM16(i);
+         if (__builtin_sub_overflow(ifp[DST(i)], delta, &result))
+            fail("Subtraction overflow");
          ifp[DST(i)] = result;
          break;
       }
@@ -105,52 +118,38 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          break;
       case ADD: {
          INTEGER result;
-         if (__builtin_add_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
-            fprintf(stderr, "Addition overflow\n");
-            exit(1);
-         }
+         if (__builtin_add_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result))
+            fail("Addition overflow");
          ifp[DST(i)] = result;
          break;
       }
       case SUB: {
          INTEGER result;
-         if (__builtin_sub_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
-            fprintf(stderr, "Subtraction overflow\n");
-            exit(1);
-         }
+         if (__builtin_sub_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result))
+            fail("Subtraction overflow");
          ifp[DST(i)] = result;
          break;
       }
       case MUL: {
          INTEGER result;
-         if (__builtin_mul_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result)) {
-            fprintf(stderr, "Multiplication overflow\n");
-            exit(1);
-         }
+         if (__builtin_mul_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result))
+            fail("Multiplication overflow");
          ifp[DST(i)] = result;
          break;
       }
       case DIV: {
          INTEGER m = ifp[SRC1(i)];
          INTEGER n = ifp[SRC2(i)];
-         if (__builtin_expect (n == 0, 0)) {
-            fprintf(stderr, "Divide by zero\n");
-            exit(1);
-         }
-         if (__builtin_expect (m == INT64_MIN && n == -1, 0)) {
-            fprintf(stderr, "Division overflow\n");
-            exit(1);
-         }
+         check_zero(n);
+         if (__builtin_expect (m == INT64_MIN && n == -1, 0))
+            fail("Division overflow");
          ifp[DST(i)] = m / n;
          break;
       }
       case MOD: {
          INTEGER m = ifp[SRC1(i)];
          INTEGER n = ifp[SRC2(i)];
-         if (__builtin_expect (n == 0, 0)) {
-            fprintf(stderr, "Divide by zero\n");
-            exit(1);
-         }
+         check_zero(n);
          if (__builtin_expect (m == INT64_MIN && n == -1, 0))
             ifp[DST(i)] = 0;
          else
@@ -200,11 +199,9 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       }
       case NEG: {
          INTEGER result;
-         if (__builtin_sub_overflow(0, ifp[SRC1(i)], &result)) {
-            fprintf(stderr, "Negation overflow\n");
-            exit(1);
-         } else
-            ifp[DST(i)] = result;
+         if (__builtin_sub_overflow(0, ifp[SRC1(i)], &result))
+            fail("Negation overflow");
+         ifp[DST(i)] = result;
          break;
       }
       case NOT:
@@ -213,10 +210,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case ABS: {
          INTEGER n = ifp[SRC1(i)];
          INTEGER result;
-         if (__builtin_sub_overflow(0, n, &result)) {
-            fprintf(stderr, "ABS overflow\n");
-            exit(1);
-         }
+         if (__builtin_sub_overflow(0, n, &result))
+            fail("ABS overflow");
          ifp[DST(i)] = n < 0 ? result : n;
          break;
       }
@@ -262,14 +257,13 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case FDIV: {
          REAL m = ffp[SRC1(i)];
          REAL n = ffp[SRC2(i)];
-         if (__builtin_expect (n == 0, 0)) {
-            fprintf(stderr, "DIVIDE BY ZERO\n");
-            exit(1);
-         }
+         if (__builtin_expect (n == 0, 0))
+            fail("Divide by zero");
          ffp[DST(i)] = m / n;
+         break;
       }
       case FNEG:
-         ffp[DST(i)] = ffp[SRC1(i)];
+         ffp[DST(i)] = -ffp[SRC1(i)];
          break;
       case FABS:
          ffp[DST(i)] = fabs(ffp[SRC1(i)]);
@@ -334,13 +328,108 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case F2I: {
          REAL x = ffp[SRC1(i)];
          if (__builtin_expect(!(x >= -9223372036854775808.0 &&
-                                x < 9223372036854775808.0), 0)) {
-            fprintf(stderr, "Float to integer overflow\n");
-            exit(1);
-         }
+                                x < 9223372036854775808.0), 0))
+            fail("Float to integer overflow");
          ifp[DST(i)] = (INTEGER)x;
          break;
       }
+      case PARG:
+         psp[DST(i)] = pfp[SRC1(i)];
+         break;
+      case PLOCAL:
+         psp = psp + DST(i);
+         break;
+      case PCOPY:
+         pfp[DST(i)] = psp[SRC1(i)];
+         break;
+      case PLDI: {
+         const INTEGER *base = (const INTEGER *)pfp[SRC1(i)];
+         check_null(base);
+         INTEGER val;
+         memcpy(&val, base + ifp[SRC2(i)], sizeof(val));
+         ifp[DST(i)] = val;
+         break;
+      }
+      case PSTI: {
+         INTEGER *base = (INTEGER *)pfp[SRC1(i)];
+         check_null(base);
+         INTEGER val = ifp[DST(i)];
+         memcpy(base + ifp[SRC2(i)], &val, sizeof(val));
+         break;
+      }
+      case PLDF: {
+         const REAL *base = (const REAL *)pfp[SRC1(i)];
+         check_null(base);
+         REAL val;
+         memcpy(&val, base + ifp[SRC2(i)], sizeof(val));
+         ffp[DST(i)] = val;
+         break;
+      }
+      case PSTF: {
+         REAL *base = (REAL *)pfp[SRC1(i)];
+         check_null(base);
+         REAL val = ffp[DST(i)];
+         memcpy(base + ifp[SRC2(i)], &val, sizeof(val));
+         break;
+      }
+      case PLDP: {
+         const POINTER *base = (const POINTER *)pfp[SRC1(i)];
+         check_null(base);
+         POINTER val;
+         memcpy(&val, base + ifp[SRC2(i)], sizeof(val));
+         pfp[DST(i)] = val;
+         break;
+      }
+      case PSTP: {
+         POINTER *base = (POINTER *)pfp[SRC1(i)];
+         check_null(base);
+         POINTER val = pfp[DST(i)];
+         memcpy(base + ifp[SRC2(i)], &val, sizeof(val));
+         break;
+      }
+      case PLDB: {
+         const BYTE *base = (const BYTE *)pfp[SRC1(i)];
+         check_null(base);
+         BYTE val;
+         memcpy(&val, base + ifp[SRC2(i)], sizeof(val));
+         ifp[DST(i)] = (INTEGER)val;
+         break;
+      }
+      case PSTB: {
+         BYTE *base = (BYTE *)pfp[SRC1(i)];
+         check_null(base);
+         BYTE val = (BYTE)ifp[DST(i)];
+         memcpy(base + ifp[SRC2(i)], &val, sizeof(val));
+         break;
+      }
+      case ALLOC: {
+         INTEGER raw_sz = ifp[SRC1(i)];
+         if (raw_sz < 0)
+            fail("Negative allocation size");
+         size_t sz = (size_t)raw_sz;
+         const BYTE *cur = (const BYTE *)heap_ptr;
+         const BYTE *end = (const BYTE *)top_of_heap;
+         if (sz > (size_t)(end - cur))
+            fail("Out of memory");
+         pfp[DST(i)] = heap_ptr;
+         heap_ptr = (POINTER)(cur + sz);
+         break;
+      }
+      case ALLOCI: {
+         int16_t raw_sz = IMM16(i);
+         if (raw_sz < 0)
+            fail("Negative allocation size");
+         size_t sz = (size_t)raw_sz;
+         const BYTE *cur = (const BYTE *)heap_ptr;
+         const BYTE *end = (const BYTE *)top_of_heap;
+         if (sz > (size_t)(end - cur))
+            fail("Out of memory");
+         pfp[DST(i)] = heap_ptr;
+         heap_ptr = (POINTER)(cur + sz);
+         break;
+      }
+      default:
+         fail("Invalid op code\n");
       }
    }
 }
