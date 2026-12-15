@@ -37,7 +37,7 @@ typedef struct {
    size_t                  stack_size;
 } VM;
 
-typedef enum {
+typedef enum : BYTE {
    HALT,
    RET,
    ARG,
@@ -107,11 +107,20 @@ typedef enum {
    ROUND,
    I2F,
    F2I
-
 } OP_CODE;
+
+_Static_assert(F2I <= UINT8_MAX, "OP_CODE exceeds 1-byte range");
+
+#define OP(i)     ((OP_CODE)((i) & 0xFF))
+#define DST(i)    ((BYTE)(((i) >> 8) & 0xFF))
+#define SRC1(i)   ((BYTE)(((i) >> 16) & 0xFF))
+#define SRC2(i)   ((BYTE)(((i) >> 24) & 0xFF))
+#define IMM16(i)  ((int16_t)((i) >> 16))
+#define OFF24(i)  (((int32_t)(i)) >> 8)
 
 int vm_init(VM *vm, size_t heap_mb, int argc, char **argv);
 void vm_free(VM *vm);
 INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data);
+void print_ins (INSTRUCTION i);
 
 #endif
