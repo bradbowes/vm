@@ -23,6 +23,7 @@ typedef struct {
 typedef struct {
    INTEGER                 * i;
    REAL                    * f;
+   BYTE                    * b;
 } DATA;
 
 typedef struct {
@@ -39,6 +40,7 @@ typedef struct {
 } VM;
 
 typedef enum : BYTE {
+   NOP = 0,
    HALT,
    RET,
    ARG,
@@ -46,12 +48,15 @@ typedef enum : BYTE {
    COPY,
    BRA,
    BSR,
+   JMPI,
    BZ,
    BNZ,
    INC,
    DEC,
    LDI,
+   LDKI,
    LDK,
+   MOV,
    EQ,
    NEQ,
    LT,
@@ -75,7 +80,9 @@ typedef enum : BYTE {
    FARG,
    FLOCAL,
    FCOPY,
+   FLDKI,
    FLDK,
+   FMOV,
    FEQ,
    FNEQ,
    FLT,
@@ -111,14 +118,17 @@ typedef enum : BYTE {
    PARG,
    PLOCAL,
    PCOPY,
-   PLDI,
-   PSTI,
-   PLDF,
-   PSTF,
-   PLDP,
-   PSTP,
-   PLDB,
-   PSTB,
+   PLDKI,
+   PLDK,
+   PMOV,
+   PLD,
+   PST,
+   FPLD,
+   FPST,
+   PPLD,
+   PPST,
+   BPLD,
+   BPST,
    ALLOC,
    ALLOCI
 } OP_CODE;

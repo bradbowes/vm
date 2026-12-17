@@ -39,6 +39,8 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       INSTRUCTION i = *ip++;
 
       switch (OP(i)) {
+      case NOP:
+         break;
       case HALT:
          return ifp[0];
       case RET:
@@ -70,6 +72,14 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          pfp = psp;
          ip += OFF24(i);
          break;
+      case JMPI: {
+         size_t idx = (size_t)IMM16(i) + (size_t)ifp[DST(i)];
+         /* bounds-check idx < data->i_count */
+         size_t target = (size_t)data->i[idx];
+         /* bounds-check target < code_len */
+         ip = code + target;
+         break;
+      }      
       case BZ:
          if (ifp[DST(i)] == 0) ip += IMM16(i);
          break;
@@ -95,8 +105,14 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case LDI:
          ifp[DST(i)] = IMM16(i);
          break;
-      case LDK:
+      case LDKI:
          ifp[DST(i)] = data->i[(uint16_t)IMM16(i)];
+         break;
+      case LDK:
+         ifp[DST(i)] = data->i[ifp[SRC1(i)]];
+         break;
+      case MOV:
+         ifp[DST(i)] = ifp[SRC1(i)];
          break;
       case EQ:
          ifp[DST(i)] = ifp[SRC1(i)] == ifp[SRC2(i)];
@@ -224,8 +240,14 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case FCOPY:
          ffp[DST(i)] = fsp[SRC1(i)];
          break;
-      case FLDK:
+      case FLDKI:
          ffp[DST(i)] = data->f[(uint16_t)IMM16(i)];
+         break;
+      case FLDK:
+         ffp[DST(i)] = data->f[ifp[SRC1(i)]];
+         break;
+      case FMOV:
+         ffp[DST(i)] = ffp[SRC1(i)];
          break;
       case FEQ:
          ifp[DST(i)] = ffp[SRC1(i)] == ffp[SRC2(i)];
@@ -342,7 +364,16 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case PCOPY:
          pfp[DST(i)] = psp[SRC1(i)];
          break;
-      case PLDI: {
+      case PLDKI:
+         pfp[DST(i)] = (BYTE *)(data->b + (uint16_t)IMM16(i));
+         break;
+      case PLDK:
+         pfp[DST(i)] = (BYTE *)(data->b + ifp[SRC1(i)]);
+         break;
+      case PMOV:
+         pfp[DST(i)] = pfp[SRC1(i)];
+         break;
+      case PLD: {
          const INTEGER *base = (const INTEGER *)pfp[SRC1(i)];
          check_null(base);
          INTEGER val;
@@ -350,14 +381,14 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = val;
          break;
       }
-      case PSTI: {
+      case PST: {
          INTEGER *base = (INTEGER *)pfp[SRC1(i)];
          check_null(base);
          INTEGER val = ifp[DST(i)];
          memcpy(base + ifp[SRC2(i)], &val, sizeof(val));
          break;
       }
-      case PLDF: {
+      case FPLD: {
          const REAL *base = (const REAL *)pfp[SRC1(i)];
          check_null(base);
          REAL val;
@@ -365,14 +396,14 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ffp[DST(i)] = val;
          break;
       }
-      case PSTF: {
+      case FPST: {
          REAL *base = (REAL *)pfp[SRC1(i)];
          check_null(base);
          REAL val = ffp[DST(i)];
          memcpy(base + ifp[SRC2(i)], &val, sizeof(val));
          break;
       }
-      case PLDP: {
+      case PPLD: {
          const POINTER *base = (const POINTER *)pfp[SRC1(i)];
          check_null(base);
          POINTER val;
@@ -380,14 +411,14 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          pfp[DST(i)] = val;
          break;
       }
-      case PSTP: {
+      case PPST: {
          POINTER *base = (POINTER *)pfp[SRC1(i)];
          check_null(base);
          POINTER val = pfp[DST(i)];
          memcpy(base + ifp[SRC2(i)], &val, sizeof(val));
          break;
       }
-      case PLDB: {
+      case BPLD: {
          const BYTE *base = (const BYTE *)pfp[SRC1(i)];
          check_null(base);
          BYTE val;
@@ -395,7 +426,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = (INTEGER)val;
          break;
       }
-      case PSTB: {
+      case BPST: {
          BYTE *base = (BYTE *)pfp[SRC1(i)];
          check_null(base);
          BYTE val = (BYTE)ifp[DST(i)];

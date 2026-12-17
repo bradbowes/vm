@@ -54,3 +54,9 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+#
+*.tab.c
+*.tab.h
+*.yy.c
+

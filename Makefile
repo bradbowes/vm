@@ -15,5 +15,9 @@ exec.o:	exec.c vm.h
 test.o:	test.c vm.h
 	$(CC) -c test.c $(CFLAGS)
 	
+asm.tab.c asm.tab.h:	asm.y
+	bison -d asm.y
+	
 clean:
-	rm -f test *.o
+	rm -f test *.o asm.tab.c asm.tab.h lex.yy.c
+	
