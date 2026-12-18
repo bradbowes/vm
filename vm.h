@@ -2,14 +2,13 @@
 #define VM_H
 
 #include <stdint.h>
-#include <stddef.h>
 
 typedef int64_t            INTEGER;
 typedef uint64_t           WORD;
 typedef uint32_t           INSTRUCTION;
 typedef uint8_t            BYTE;
 typedef double             REAL;
-typedef void *             POINTER;
+typedef BYTE *             POINTER;
 
 #define STACK_SIZE         65536
 

@@ -1,22 +1,43 @@
-%token EOL I_REG F_REG P_REG LABEL ID NUMBER FNUMBER STRING
-       OP_0 OP_IMM8 OP_RI OP_RI_RI OP_RI_RI_RI OP_J OP_RI_IMM16
-       OP_RF OP_RF_RF OP_RF_RF_RF OP_RF_IMM16 OP_RF_RI
-       OP_RI_RF OP_RI_RF_RF OP_RP_RP OP_RP_IMM16 OP_RP_RI
-       OP_RI_RP_RI OP_RF_RP_RI OP_RP_RP_RI ICONST FCONST SCONST
-
-%start prog
-
 %{
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "vm.h"
+#include "symbol.h"
 
+extern int yylineno;
 extern int yyparse();
 extern FILE* yyin;
 extern int yylex();
 extern void yyerror(const char*);
+
 %}
+
+
+%union {
+   BYTE     b;
+   INTEGER  i;
+   WORD     w;
+   REAL     r;
+   SYMBOL   s;
+   POINTER  p;
+}
+
+%token      EOL ICONST FCONST SCONST
+
+%token <b>  I_REG F_REG P_REG
+            OP_0 OP_IMM8 OP_RI OP_RI_RI OP_RI_RI_RI OP_J OP_RI_IMM16
+            OP_RF OP_RF_RF OP_RF_RF_RF OP_RF_IMM16 OP_RF_RI
+            OP_RI_RF OP_RI_RF_RF OP_RP_RP OP_RP_IMM16 OP_RP_RI
+            OP_RI_RP_RI OP_RF_RP_RI OP_RP_RP_RI
+            
+%token <i>  NUMBER
+%token <r>  FNUMBER
+%token <s>  LABEL ID
+%token <p>  STRING
+
+%start prog
+
 
 %%
 
@@ -94,11 +115,8 @@ factor:
    ;
 
 %%
-int main() {
-   do {
-      yyparse();
-   } while(!feof(yyin));
 
-   return 0;
+void yyerror(const char *s) {
+    fprintf(stderr, "Line %d: %s\n", yylineno, s);
 }
 
