@@ -6,7 +6,7 @@ all:	test asm
 test:	init.o exec.o test.o
 	$(CC) -o test init.o exec.o test.o
 	
-asm:	asm.o asm.tab.o lex.o parse.o
+asm:	asm.o lex.o parse.o
 
 init.o:	init.c vm.h
 	$(CC) -c init.c $(CFLAGS)
