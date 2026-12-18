@@ -56,7 +56,7 @@
 (?i:xor)             { yylval = XOR;    return OP_RI_RI_RI; }
 (?i:shl)             { yylval = SHL;    return OP_RI_RI_RI; }
 (?i:shr)             { yylval = SHR;    return OP_RI_RI_RI; }
-(?i:ast)             { yylval = ASR;    return OP_RI_RI_RI; }
+(?i:asr)             { yylval = ASR;    return OP_RI_RI_RI; }
 (?i:neg)             { yylval = NEG;    return OP_RI_RI; }
 (?i:not)             { yylval = NOT;    return OP_RI_RI; }
 (?i:abs)             { yylval = ABS;    return OP_RI_RI; }
@@ -73,8 +73,8 @@
 (?i:fgt)             { yylval = FGT;    return OP_RI_RF_RF; }
 (?i:fge)             { yylval = FGE;    return OP_RI_RF_RF; }
 (?i:fadd)            { yylval = FADD;   return OP_RF_RF_RF; }
-(?i:fmul)            { yylval = FMUL;   return OP_RF_RF_RF; }
 (?i:fsub)            { yylval = FSUB;   return OP_RF_RF_RF; }
+(?i:fmul)            { yylval = FMUL;   return OP_RF_RF_RF; }
 (?i:fdiv)            { yylval = FDIV;   return OP_RF_RF_RF; }
 (?i:fneg)            { yylval = FNEG;   return OP_RF_RF; }
 (?i:fabs)            { yylval = FABS;   return OP_RF_RF; }
@@ -108,6 +108,8 @@
 (?i:pst)             { yylval = PST;    return OP_RI_RP_RI; }
 (?i:fpld)            { yylval = FPLD;   return OP_RF_RP_RI; }
 (?i:fpst)            { yylval = FPST;   return OP_RF_RP_RI; }
+(?i:ppld)            { yylval = PPLD;   return OP_RP_RP_RI; }
+(?i:ppst)            { yylval = PPST;   return OP_RP_RP_RI; }
 (?i:bpld)            { yylval = BPLD;   return OP_RI_RP_RI; }
 (?i:bpst)            { yylval = BPST;   return OP_RI_RP_RI; }
 (?i:alloc)           { yylval = ALLOC;  return OP_RP_RI; }
