@@ -26,7 +26,9 @@ extern void yyerror(const char*);
 %token      EOL ICONST FCONST SCONST
 
 %token <b>  I_REG F_REG P_REG
-            OP_0 OP_IMM8 OP_RI OP_RI_RI OP_RI_RI_RI OP_J OP_RI_IMM16
+            OP_0 OP_RI OP_RI_RI OP_RI_RI_RI OP_J
+            OP_LOCAL OP_PUSHI OP_PUSHF OP_PUSHP OP_POPI OP_POPF OP_POPP
+            OP_RI_IMM16
             OP_RF OP_RF_RF OP_RF_RF_RF OP_RF_IMM16 OP_RF_RI
             OP_RI_RF OP_RI_RF_RF OP_RP_RP OP_RP_IMM16 OP_RP_RI
             OP_RI_RP_RI OP_RF_RP_RI OP_RP_RP_RI
@@ -74,7 +76,6 @@ data:
     
 instruction:
      OP_0
-   | OP_IMM8 NUMBER
    | OP_RI I_REG
    | OP_RI_RI I_REG I_REG
    | OP_RI_RI_RI I_REG I_REG I_REG
@@ -93,6 +94,14 @@ instruction:
    | OP_RI_RP_RI I_REG P_REG I_REG
    | OP_RF_RP_RI F_REG P_REG I_REG
    | OP_RP_RP_RI P_REG P_REG I_REG
+   | OP_LOCAL NUMBER NUMBER NUMBER
+   | OP_PUSHI NUMBER I_REG
+   | OP_POPI I_REG NUMBER
+   | OP_PUSHF NUMBER F_REG
+   | OP_POPF F_REG NUMBER
+   | OP_PUSHP NUMBER P_REG
+   | OP_POPP P_REG NUMBER
+   
    ;
 
 expr:

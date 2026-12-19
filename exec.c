@@ -53,38 +53,42 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ffp = rsp->ffp;
          pfp = rsp->pfp;
          break;
-      case ARG:
-         isp[DST(i)] = ifp[SRC1(i)];
+      case JMP:
+         ip = code + OFF24(i);
          break;
-      case LOCAL:
-         isp = isp + DST(i);
-         break;
-      case COPY:
-         ifp[DST(i)] = isp[SRC1(i)];
-         break;
-      case BRA:
-         ip += OFF24(i);
-         break;
-      case BSR:
+      case CALL:
          *rsp++ = (FRAME){ip, ifp, ffp, pfp};
          ifp = isp;
          ffp = fsp;
          pfp = psp;
-         ip += OFF24(i);
+         ip = code + OFF24(i);
          break;
-      case JMPI: {
+      case TAILC:
+         isp = ifp;
+         fsp = ffp;
+         psp = pfp;
+         ip = code + OFF24(i);
+         break;
+      case JIDX: {
          size_t idx = (size_t)IMM16(i) + (size_t)ifp[DST(i)];
-         /* bounds-check idx < data->i_count */
          size_t target = (size_t)data->i[idx];
-         /* bounds-check target < code_len */
          ip = code + target;
          break;
       }      
-      case BZ:
-         if (ifp[DST(i)] == 0) ip += IMM16(i);
+      case JZ:
+         if (ifp[DST(i)] == 0) ip = code + IMM16(i);
          break;
-      case BNZ:
-         if (ifp[DST(i)] != 0) ip += IMM16(i);
+      case JNZ:
+         if (ifp[DST(i)] != 0) ip = code + IMM16(i);
+         break;
+      case ILOCAL:
+         isp = ifp + DST(i) + SRC1(i) + SRC2(i);
+         break;
+      case IPUSH:
+         isp[DST(i)] = ifp[SRC1(i)];
+         break;
+      case IPOP:
+         ifp[DST(i)] = isp[SRC1(i)];
          break;
       case INC: {
          INTEGER result;
@@ -231,13 +235,13 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = n < 0 ? result : n;
          break;
       }
-      case FARG:
+      case FPUSH:
          fsp[DST(i)] = ffp[SRC1(i)];
          break;
       case FLOCAL:
-         fsp = fsp + DST(i);
+         fsp = ffp + DST(i) + SRC1(i) + SRC2(i);
          break;
-      case FCOPY:
+      case FPOP:
          ffp[DST(i)] = fsp[SRC1(i)];
          break;
       case FLDKI:
@@ -355,13 +359,19 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = (INTEGER)x;
          break;
       }
-      case PARG:
+      case PPUSH:
          psp[DST(i)] = pfp[SRC1(i)];
          break;
-      case PLOCAL:
-         psp = psp + DST(i);
+      case PLOCAL: {
+         BYTE r = DST(i);
+         BYTE p = SRC1(i);
+         BYTE l = SRC2(i);
+         psp = pfp + r + p + l;
+         if (r > 0) memset(pfp, 0, sizeof(POINTER) * r);
+         if (l > 0) memset(pfp + (r + p), 0, sizeof(POINTER) * l);
          break;
-      case PCOPY:
+      }
+      case PPOP:
          pfp[DST(i)] = psp[SRC1(i)];
          break;
       case PLDKI:

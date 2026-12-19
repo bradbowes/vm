@@ -22,13 +22,13 @@
 
 #define halt_()                     (ENC_J(HALT, 0))
 #define ret_()                      (ENC_J(RET, 0))
-#define arg_(dst, src)              (ENC_R(ARG, dst, src, 0))
-#define local_(n)                   (ENC_R(LOCAL, n, 0, 0))
-#define copy_(dst, src)             (ENC_R(COPY, dst, src, 0))
-#define bra_(offset)                (ENC_J(BRA, offset))
-#define bsr_(offset)                (ENC_J(BSR, offset))
-#define bz_(dst, offset)            (ENC_I(BZ, dst, offset))
-#define bnz_(dst, offset)           (ENC_I(BNZ, dst, offset))
+#define ipush_(dst, src)            (ENC_R(IPUSH, dst, src, 0))
+#define ilocal_(a, b, c)            (ENC_R(ILOCAL, a, b, c))
+#define ipop_(dst, src)             (ENC_R(IPOP, dst, src, 0))
+#define jmp_(offset)                (ENC_J(JMP, offset))
+#define call_(offset)               (ENC_J(CALL, offset))
+#define jz_(dst, offset)            (ENC_I(JZ, dst, offset))
+#define jnz_(dst, offset)           (ENC_I(JNZ, dst, offset))
 #define eq_(dst, src1, src2)        (ENC_R(EQ, dst, src1, src2))
 #define neq_(dst, src1, src2)       (ENC_R(NEQ, dst, src1, src2))
 #define lt_(dst, src1, src2)        (ENC_R(LT, dst, src1, src2))
@@ -44,26 +44,25 @@
 
 
 INSTRUCTION *code = (INSTRUCTION[]) {
-   bra_(14),
-   local_(3),           // reserve r0 (n), r1 (cmp / n-1), r2 (rec result)
-   ldi_(1, 1),
-   gt_(1, 0, 1),        // r1 = (n > 1)
-   bnz_(1, 2),          // if (n > 1) recurse
+   jmp_(15),
+   ilocal_(1, 1, 3),    // 0 = out, 1 = n, 2 = const(1), 3 = cmp, 4 = tmp1, 5 = tmp2
+   ldi_(2, 1),          // const(1)
+   gt_(3, 1, 2),        // cmp = (n > 1)
+   jnz_(1, 7),          // if (cmp) recurse
    ldi_(0, 1),          // return 1 in r0
    ret_(),
-   copy_(1, 0),         // wait: r1 = r0 (or use iaddi on a copy: r1 = n - 1)
-   ldi_(1, 1),
-   sub_(1, 0, 1),       // r1 = n - 1
-   arg_(0, 1),          // pass arg0 = n - 1 to callee's r0
-   bsr_(-11),           // call fact(n - 1)
-   copy_(2, 0),         // r2 = callee's return value (isp[0])
-   mul_(0, 0, 2),       // r0 = n * fact(n - 1)
+   sub_(4, 1, 2),       // tmp1 = n - 1
+   ipush_(1, 1),        // arg0 = n - 1
+   call_(1),            // call fact(n - 1)
+   ipop_(5, 0),         // tmp2 = result
+   mul_(0, 1, 5),       // return = n * tmp2
    ret_(),
-   local_(2),           // r0 = arg/result, r1 = temp
+   /* main */
+   ilocal_(1, 1, 0),    // r0 = arg/result, r1 = temp
    ldi_(1, 5),          // 5!
-   arg_(0, 1),          // arg0 = 5
-   bsr_(-18),           // call fact(5)
-   copy_(0, 0),         // r0 = result (120)
+   ipush_(1, 1),        // arg0 = 5
+   call_(1),            // call fact(5)
+   ipop_(0, 0),         // r0 = result (120)
    halt_()
 };
 
