@@ -13,7 +13,6 @@ extern void yyerror(const char*);
 
 %}
 
-
 %union {
    BYTE     b;
    INTEGER  i;
@@ -101,7 +100,6 @@ instruction:
    | OP_POPF F_REG NUMBER
    | OP_PUSHP NUMBER P_REG
    | OP_POPP P_REG NUMBER
-   
    ;
 
 expr:

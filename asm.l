@@ -5,8 +5,6 @@
 
 extern void yyerror(const char*);
 
-
-
 BYTE strtobyte(const char *s) {
    errno = 0;
    unsigned long val = strtoul(s, NULL, 10);
@@ -14,8 +12,6 @@ BYTE strtobyte(const char *s) {
       yyerror("Integer out of range for BYTE");
    return (BYTE)(val & 0xFF);
 }
-
-
 %}
 
 %option yylineno
