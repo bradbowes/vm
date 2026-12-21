@@ -2,15 +2,16 @@
 #include <stdlib.h>
 #include "asm.h"
 
+#define HASH_SIZE 65521
 
 extern FILE *yyin;
-int yyparse(CONTEXT *ctx);
+int yyparse(PARSE_CONTEXT *ctx);
 
 int main(int argc, char **argv) {
-   ENTRY tbl[HASH_SIZE];
+   ENTRY *tbl[HASH_SIZE] = {NULL};
    POOL pool;
 
-   CONTEXT ctx = {tbl, &pool};
+   PARSE_CONTEXT ctx = {tbl, &pool, HASH_SIZE};
 
    if (argc < 2) {
       fprintf(stderr, "Usage: %s <input_file>\n", argv[0]);

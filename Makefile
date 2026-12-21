@@ -8,7 +8,7 @@ all: test asm
 test: init.o exec.o test.o
 	$(CC) -o $@ $^
 
-asm: asm.o lex.o parse.o
+asm: asm.o asm_lex.o asm_parse.o symbol.o
 	$(CC) -o $@ $^
 
 init.o: init.c vm.h
@@ -17,23 +17,26 @@ init.o: init.c vm.h
 exec.o: exec.c vm.h
 	$(CC) -c $< $(CFLAGS)
 
+symbol.o: symbol.c asm.h
+	$(CC) -c $< $(CCFLAGS)
+
 test.o: test.c vm.h
 	$(CC) -c $< $(CFLAGS)
 
-asm.o: asm.c grammar.tab.h vm.h asm.h
+asm.o: asm.c asm_parse.tab.h vm.h asm.h
 	$(CC) -c $< $(CFLAGS)
 
-lex.o: lex.yy.c grammar.tab.h
+asm_lex.o: asm_lex.yy.c asm_parse.tab.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
-parse.o: grammar.tab.c
+asm_parse.o: asm_parse.tab.c
 	$(CC) -c -o $@ $< $(CFLAGS)
 
-grammar.tab.c grammar.tab.h: grammar.y vm.h asm.h
+asm_parse.tab.c asm_parse.tab.h: asm_parse.y vm.h asm.h
 	bison -d $<
 
-lex.yy.c: grammar.tab.h tokens.l vm.h asm.h
-	flex tokens.l
+asm_lex.yy.c: asm_parse.tab.h asm_lex.l vm.h asm.h
+	flex -o $@ asm_lex.l
 
 clean:
-	rm -f test asm *.o grammar.tab.c grammar.tab.h lex.yy.c
+	rm -f test asm *.o *.tab.c *.tab.h *.yy.c

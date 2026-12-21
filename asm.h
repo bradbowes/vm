@@ -1,8 +1,6 @@
 #ifndef ASM_H
 #define ASM_H
 
-#define HASH_SIZE 65521
-
 typedef struct {
    char        * buffer;
    size_t      length;
@@ -16,10 +14,11 @@ typedef struct {
 } ENTRY;
 
 typedef struct {
-   ENTRY       * tbl;
+   ENTRY       ** tbl;
    POOL        * pool;
-} CONTEXT;
+   int         hash_size;
+} PARSE_CONTEXT;
 
-int intern(CONTEXT *ctx, const char *s, size_t len);
+int intern(PARSE_CONTEXT *ctx, const char *s, size_t len);
 
 #endif

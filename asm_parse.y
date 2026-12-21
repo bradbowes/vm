@@ -6,10 +6,10 @@
 #include "asm.h"
 
 extern int yylineno;
-extern int yyparse(CONTEXT *ctx);
+extern int yyparse(PARSE_CONTEXT *ctx);
 extern FILE* yyin;
-extern void yyerror(CONTEXT *ctx, const char*);
-extern int yylex(CONTEXT *ctx);
+extern void yyerror(PARSE_CONTEXT *ctx, const char*);
+extern int yylex(PARSE_CONTEXT *ctx);
 %}
 
 %union {
@@ -21,7 +21,7 @@ extern int yylex(CONTEXT *ctx);
    POINTER  p;
 }
 
-%param { CONTEXT *ctx }
+%param { PARSE_CONTEXT *ctx }
 
 %token      EOL ICONST FCONST SCONST
 
@@ -126,7 +126,8 @@ factor:
 
 %%
 
-void yyerror(CONTEXT *ctx, const char *s) {
-    fprintf(stderr, "Line %d: %s\n", yylineno, s);
+void yyerror(PARSE_CONTEXT *ctx, const char *s) {
+   (void)ctx;
+   fprintf(stderr, "Line %d: %s\n", yylineno, s);
 }
 

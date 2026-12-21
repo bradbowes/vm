@@ -1,8 +1,8 @@
 %{
 #include "vm.h"
 #include "asm.h"
-#include "grammar.tab.h"
-#define YY_DECL int yylex(CONTEXT *ctx)
+#include "asm_parse.tab.h"
+#define YY_DECL int yylex(PARSE_CONTEXT *ctx)
 extern void yyerror(const char*);
 
 BYTE strtobyte(const char *s) {
@@ -139,7 +139,7 @@ BYTE strtobyte(const char *s) {
 0|[1-9][0-9]*              { yylval.i = strtoll(yytext, NULL, 0); return NUMBER; }
 0x[0-9a-fA-F]+             { yylval.i = strtoll(yytext, NULL, 0); return NUMBER; }
 (0|[1-9][0-9]*).[0-9]+     { yylval.r = strtod(yytext, NULL);  return FNUMBER; }
-\"([^\"\\\n]|\\(['"?\\abfnrtv]|[0-7]{1,3}|x[0-9a-fA-F]+))*\"   {
+\"([^\"\\\n]|\\(['"\\nrt]|[x[0-9a-fA-F]{2}))*\"    {
                              yylval.p = (POINTER)yytext; return STRING; }
 [_a-zA-Z][_a-zA-Z0-9]*:    { yylval.s = intern(ctx, yytext, yyleng); return LABEL; }
 [_a-zA-Z][_a-zA-Z0-9]*     { yylval.s = intern(ctx, yytext, yyleng); return ID; }
