@@ -1,38 +1,39 @@
+.SUFFIXES:
+
 CC = clang
 CFLAGS = -Wall -Wextra -std=gnu17 -fno-math-errno -O3
 
+all: test asm
 
-all:	test asm
+test: init.o exec.o test.o
+	$(CC) -o $@ $^
 
-test:	init.o exec.o test.o
-	$(CC) -o test init.o exec.o test.o
-	
-assem:	assem.o lex.o parse.o
+asm: asm.o lex.o parse.o
+	$(CC) -o $@ $^
 
-init.o:	init.c vm.h
-	$(CC) -c init.c $(CFLAGS)
+init.o: init.c vm.h
+	$(CC) -c $< $(CFLAGS)
 
-exec.o:	exec.c vm.h
-	$(CC) -c exec.c $(CFLAGS)
+exec.o: exec.c vm.h
+	$(CC) -c $< $(CFLAGS)
 
-test.o:	test.c vm.h
-	$(CC) -c test.c $(CFLAGS)
-	
-asmem.o:	assem.c
-	$(CC) -c -o assem.o assem.c $(CFLAGS)
+test.o: test.c vm.h
+	$(CC) -c $< $(CFLAGS)
 
-lex.o:	lex.yy.c
-	$(CC) -c -o lex.o lex.yy.c $(CFLAGS)
+asm.o: asm.c grammar.tab.h vm.h asm.h
+	$(CC) -c $< $(CFLAGS)
 
-parse.o:	asm.tab.c
-	$(CC) -c -o parse.o asm.tab.c $(CFLAGS)
+lex.o: lex.yy.c grammar.tab.h
+	$(CC) -c -o $@ $< $(CFLAGS)
 
-asm.tab.c asm.tab.h:	asm.y vm.h symbol.h
-	bison -d asm.y
+parse.o: grammar.tab.c
+	$(CC) -c -o $@ $< $(CFLAGS)
 
-lex.yy.c:	asm.tab.h asm.l vm.h symbol.h
-	flex asm.l
+grammar.tab.c grammar.tab.h: grammar.y vm.h asm.h
+	bison -d $<
+
+lex.yy.c: grammar.tab.h tokens.l vm.h asm.h
+	flex tokens.l
 
 clean:
-	rm -f test *.o asm.tab.c asm.tab.h lex.yy.c
-
+	rm -f test asm *.o grammar.tab.c grammar.tab.h lex.yy.c

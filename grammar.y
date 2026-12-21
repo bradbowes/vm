@@ -3,14 +3,13 @@
 #include <string.h>
 #include <stdlib.h>
 #include "vm.h"
-#include "symbol.h"
+#include "asm.h"
 
 extern int yylineno;
-extern int yyparse();
+extern int yyparse(CONTEXT *ctx);
 extern FILE* yyin;
-extern int yylex();
-extern void yyerror(const char*);
-
+extern void yyerror(CONTEXT *ctx, const char*);
+extern int yylex(CONTEXT *ctx);
 %}
 
 %union {
@@ -18,9 +17,11 @@ extern void yyerror(const char*);
    INTEGER  i;
    WORD     w;
    REAL     r;
-   SYMBOL   s;
+   int      s;
    POINTER  p;
 }
+
+%param { CONTEXT *ctx }
 
 %token      EOL ICONST FCONST SCONST
 
@@ -125,7 +126,7 @@ factor:
 
 %%
 
-void yyerror(const char *s) {
+void yyerror(CONTEXT *ctx, const char *s) {
     fprintf(stderr, "Line %d: %s\n", yylineno, s);
 }
 
