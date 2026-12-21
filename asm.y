@@ -30,7 +30,7 @@ extern void yyerror(const char*);
             OP_RI_IMM16
             OP_RF OP_RF_RF OP_RF_RF_RF OP_RF_IMM16 OP_RF_RI
             OP_RI_RF OP_RI_RF_RF OP_RP_RP OP_RP_IMM16 OP_RP_RI
-            OP_RI_RP_RI OP_RF_RP_RI OP_RP_RP_RI
+            OP_RI_RP_RI OP_RF_RP_RI OP_RP_RP_RI OP_RI_RP_RP OP_RI_RP
             
 %token <i>  NUMBER
 %token <r>  FNUMBER
@@ -93,6 +93,8 @@ instruction:
    | OP_RI_RP_RI I_REG P_REG I_REG
    | OP_RF_RP_RI F_REG P_REG I_REG
    | OP_RP_RP_RI P_REG P_REG I_REG
+   | OP_RI_RP_RP I_REG P_REG P_REG
+   | OP_RI_RP I_REG P_REG
    | OP_LOCAL NUMBER NUMBER NUMBER
    | OP_PUSHI NUMBER I_REG
    | OP_POPI I_REG NUMBER

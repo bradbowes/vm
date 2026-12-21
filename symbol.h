@@ -4,8 +4,8 @@
 typedef struct sym {
    char        *name;
    struct sym  *next; 
-} *SYMBOL;
+} SYMBOL;
 
-SYMBOL intern (char *name);
+uint64_t intern (char *name);
 
 #endif

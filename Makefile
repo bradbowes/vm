@@ -1,12 +1,13 @@
 CC = clang
 CFLAGS = -Wall -Wextra -std=gnu17 -fno-math-errno -O3
 
+
 all:	test asm
 
 test:	init.o exec.o test.o
 	$(CC) -o test init.o exec.o test.o
 	
-asm:	asm.o lex.o parse.o
+assem:	assem.o lex.o parse.o
 
 init.o:	init.c vm.h
 	$(CC) -c init.c $(CFLAGS)
@@ -17,8 +18,8 @@ exec.o:	exec.c vm.h
 test.o:	test.c vm.h
 	$(CC) -c test.c $(CFLAGS)
 	
-asm.o:	asm.c
-	$(CC) -c -o asm.o asm.c $(CFLAGS)
+asmem.o:	assem.c
+	$(CC) -c -o assem.o assem.c $(CFLAGS)
 
 lex.o:	lex.yy.c
 	$(CC) -c -o lex.o lex.yy.c $(CFLAGS)

@@ -29,41 +29,44 @@
 #define call_(offset)               (ENC_J(CALL, offset))
 #define jz_(dst, offset)            (ENC_I(JZ, dst, offset))
 #define jnz_(dst, offset)           (ENC_I(JNZ, dst, offset))
-#define eq_(dst, src1, src2)        (ENC_R(EQ, dst, src1, src2))
-#define neq_(dst, src1, src2)       (ENC_R(NEQ, dst, src1, src2))
-#define lt_(dst, src1, src2)        (ENC_R(LT, dst, src1, src2))
-#define le_(dst, src1, src2)        (ENC_R(LE, dst, src1, src2))
-#define gt_(dst, src1, src2)        (ENC_R(GT, dst, src1, src2))
-#define ge_(dst, src1, src2)        (ENC_R(GE, dst, src1, src2))
-#define ldi_(dst, imm)              (ENC_I(LDI, dst, imm))
-#define add_(dst, src1, src2)       (ENC_R(ADD, dst, src1, src2))
-#define sub_(dst, src1, src2)       (ENC_R(SUB, dst, src1, src2))
-#define mul_(dst, src1, src2)       (ENC_R(MUL, dst, src1, src2))
-#define div_(dst, src1, src2)       (ENC_R(DIV, dst, src1, src2))
+#define ieq_(dst, src1, src2)       (ENC_R(IEQ, dst, src1, src2))
+#define ineq_(dst, src1, src2)      (ENC_R(INEQ, dst, src1, src2))
+#define ilt_(dst, src1, src2)       (ENC_R(ILT, dst, src1, src2))
+#define ile_(dst, src1, src2)       (ENC_R(ILE, dst, src1, src2))
+#define igt_(dst, src1, src2)       (ENC_R(IGT, dst, src1, src2))
+#define ige_(dst, src1, src2)       (ENC_R(IGE, dst, src1, src2))
+#define ildi_(dst, imm)             (ENC_I(ILDI, dst, imm))
+#define iadd_(dst, src1, src2)      (ENC_R(IADD, dst, src1, src2))
+#define isub_(dst, src1, src2)      (ENC_R(ISUB, dst, src1, src2))
+#define imul_(dst, src1, src2)      (ENC_R(IMUL, dst, src1, src2))
+#define idiv_(dst, src1, src2)      (ENC_R(IDIV, dst, src1, src2))
 #define inc_(dst, imm)              (ENC_I(INC, dst, imm))
+#define dec_(dst, imm)              (ENC_I(DEC, dst, imm))
 
 
 INSTRUCTION *code = (INSTRUCTION[]) {
-   jmp_(15),
-   ilocal_(1, 1, 3),    // 0 = out, 1 = n, 2 = const(1), 3 = cmp, 4 = tmp1, 5 = tmp2
-   ldi_(2, 1),          // const(1)
-   gt_(3, 1, 2),        // cmp = (n > 1)
-   jnz_(1, 7),          // if (cmp) recurse
-   ldi_(0, 1),          // return 1 in r0
-   ret_(),
-   sub_(4, 1, 2),       // tmp1 = n - 1
-   ipush_(1, 1),        // arg0 = n - 1
-   call_(1),            // call fact(n - 1)
-   ipop_(5, 0),         // tmp2 = result
-   mul_(0, 1, 5),       // return = n * tmp2
-   ret_(),
-   /* main */
-   ilocal_(1, 1, 0),    // r0 = arg/result, r1 = temp
-   ldi_(1, 5),          // 5!
-   ipush_(1, 1),        // arg0 = 5
-   call_(1),            // call fact(5)
-   ipop_(0, 0),         // r0 = result (120)
-   halt_()
+/*  0 */   jmp_(13),             // goto main
+/*******   fac */
+/*  1 */   ilocal_(1, 1, 3),     // 0 = out, 1 = n, 2 = const(1), 3 = cmp, 4 = tmp1, 5 = tmp2
+/*  2 */   ildi_(2, 1),          // const(1)
+/*  3 */   igt_(3, 1, 2),        // cmp = (n > 1)
+/*  4 */   jnz_(1, 7),           // if (cmp) continue
+/*  5 */   ildi_(0, 1),          // return 1
+/*  6 */   ret_(),
+// /*  7 */   dec_(4, 1),           // tmp1 = n - 1
+/*  7 */   isub_(4, 1, 2),          // tmp1 = n - 1
+/*  8 */   ipush_(1, 4),         // arg0 = tmp1
+/*  9 */   call_(1),             // call fact(n - 1)
+/* 10 */   ipop_(5, 0),          // tmp2 = result
+/* 11 */   imul_(0, 1, 5),       // return = n * tmp2
+/* 12 */   ret_(),
+/*******   main */
+/* 13 */   ilocal_(1, 1, 0),     // 0 = result, 1 = const(5)
+/* 14 */   ildi_(1, 5),          // const(5)
+/* 15 */   ipush_(1, 1),         // fac arg0 = 5
+/* 16 */   call_(1),             // call fac(5)
+/* 17 */   ipop_(0, 0),          // return result
+/* 18 */   halt_()
 };
 
 

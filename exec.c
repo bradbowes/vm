@@ -106,58 +106,58 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = result;
          break;
       }
-      case LDI:
+      case ILDI:
          ifp[DST(i)] = IMM16(i);
          break;
-      case LDKI:
+      case ILDKI:
          ifp[DST(i)] = data->i[(uint16_t)IMM16(i)];
          break;
-      case LDK:
+      case ILDK:
          ifp[DST(i)] = data->i[ifp[SRC1(i)]];
          break;
-      case MOV:
+      case IMOV:
          ifp[DST(i)] = ifp[SRC1(i)];
          break;
-      case EQ:
+      case IEQ:
          ifp[DST(i)] = ifp[SRC1(i)] == ifp[SRC2(i)];
          break;
-      case NEQ:
+      case INEQ:
          ifp[DST(i)] = ifp[SRC1(i)] != ifp[SRC2(i)];
          break;
-      case LT:
+      case ILT:
          ifp[DST(i)] = ifp[SRC1(i)] < ifp[SRC2(i)];
          break;
-      case LE:
+      case ILE:
          ifp[DST(i)] = ifp[SRC1(i)] <= ifp[SRC2(i)];
          break;
-      case GT:
+      case IGT:
          ifp[DST(i)] = ifp[SRC1(i)] > ifp[SRC2(i)];
          break;
-      case GE:
+      case IGE:
          ifp[DST(i)] = ifp[SRC1(i)] >= ifp[SRC2(i)];
          break;
-      case ADD: {
+      case IADD: {
          INTEGER result;
          if (__builtin_add_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result))
             fail("Addition overflow");
          ifp[DST(i)] = result;
          break;
       }
-      case SUB: {
+      case ISUB: {
          INTEGER result;
          if (__builtin_sub_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result))
             fail("Subtraction overflow");
          ifp[DST(i)] = result;
          break;
       }
-      case MUL: {
+      case IMUL: {
          INTEGER result;
          if (__builtin_mul_overflow(ifp[SRC1(i)], ifp[SRC2(i)], &result))
             fail("Multiplication overflow");
          ifp[DST(i)] = result;
          break;
       }
-      case DIV: {
+      case IDIV: {
          INTEGER m = ifp[SRC1(i)];
          INTEGER n = ifp[SRC2(i)];
          check_zero(n);
@@ -166,7 +166,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = m / n;
          break;
       }
-      case MOD: {
+      case IMOD: {
          INTEGER m = ifp[SRC1(i)];
          INTEGER n = ifp[SRC2(i)];
          check_zero(n);
@@ -174,6 +174,21 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
             ifp[DST(i)] = 0;
          else
             ifp[DST(i)] = m % n;
+         break;
+      }
+      case INEG: {
+         INTEGER result;
+         if (__builtin_sub_overflow(0, ifp[SRC1(i)], &result))
+            fail("Negation overflow");
+         ifp[DST(i)] = result;
+         break;
+      }
+      case IABS: {
+         INTEGER n = ifp[SRC1(i)];
+         INTEGER result;
+         if (__builtin_sub_overflow(0, n, &result))
+            fail("ABS overflow");
+         ifp[DST(i)] = n < 0 ? result : n;
          break;
       }
       case AND: {
@@ -217,24 +232,9 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
             ifp[DST(i)] = (INTEGER)((m >> n) | (-(m >> 63) << (64 - n)));
          break;
       }
-      case NEG: {
-         INTEGER result;
-         if (__builtin_sub_overflow(0, ifp[SRC1(i)], &result))
-            fail("Negation overflow");
-         ifp[DST(i)] = result;
-         break;
-      }
       case NOT:
          ifp[DST(i)] = (INTEGER)(~(WORD)ifp[SRC1(i)]);
          break;
-      case ABS: {
-         INTEGER n = ifp[SRC1(i)];
-         INTEGER result;
-         if (__builtin_sub_overflow(0, n, &result))
-            fail("ABS overflow");
-         ifp[DST(i)] = n < 0 ? result : n;
-         break;
-      }
       case FPUSH:
          fsp[DST(i)] = ffp[SRC1(i)];
          break;
@@ -382,6 +382,15 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          break;
       case PMOV:
          pfp[DST(i)] = pfp[SRC1(i)];
+         break;
+      case PEQ:
+         ifp[DST(i)] = pfp[SRC1(i)] == pfp[SRC2(i)];
+         break;
+      case PNEQ:
+         ifp[DST(i)] = pfp[SRC1(i)] != pfp[SRC2(i)];
+         break;
+      case PNUL:
+         ifp[DST(i)] = pfp[SRC1(i)] == 0;
          break;
       case PLD: {
          const INTEGER *base = (const INTEGER *)pfp[SRC1(i)];
