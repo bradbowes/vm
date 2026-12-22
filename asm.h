@@ -8,9 +8,9 @@ typedef struct {
    size_t      increment;
 } POOL;
 
-typedef struct {
-   uint32_t    offset;
-   struct sym  *next; 
+typedef struct ent {
+   int         offset;
+   struct ent  * next; 
 } ENTRY;
 
 typedef struct {
@@ -20,5 +20,6 @@ typedef struct {
 } PARSE_CONTEXT;
 
 int intern(PARSE_CONTEXT *ctx, const char *s, size_t len);
+const char *symbol_name(const POOL *p, int s);
 
 #endif

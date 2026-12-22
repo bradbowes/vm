@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
 #include "vm.h"
@@ -7,10 +6,8 @@
 #define INITIAL_CAPACITY 256
 #define MAX_CAPACITY 1073741824
 
-
-static int hash(uint32_t hash_size, const char* s) {
+static int hash(uint32_t hash_size, const char* s, size_t len) {
    unsigned int h = 2166136261;
-   int len = strlen(s);
 
    for (int i = 0; i < len; i++) {
       h ^= (BYTE)(s[i]); h *= 16777619;
@@ -22,7 +19,7 @@ static int hash(uint32_t hash_size, const char* s) {
    h *= 0xC2B2AE35;
    h ^= (h >> 16);
 
-   return (int)h % hash_size;
+   return (int)(h % hash_size);
 }
 
 static inline size_t szmax(size_t m, size_t n) {
@@ -36,8 +33,8 @@ static inline size_t szmin(size_t m, size_t n) {
 int grow (POOL *p, size_t len) {
 
 /*
-   reallocate capacity + previous capacity, creating a fibonacci series
-   converging on the golden sector. Allows realloc to recycle old pool.
+   reallocate current size + previous size, creating a fibonacci series.
+   converges on the golden sector. Allows realloc to recycle old pool.
 */
    
    size_t sz = szmax(p->capacity + p->increment, szmax(len, INITIAL_CAPACITY));
@@ -56,42 +53,54 @@ int grow (POOL *p, size_t len) {
 }
 
 static int add_sym(POOL *p, const char *s, size_t len) {
-   int fib;
+
    size_t space = p->capacity - p->length;
 
-   if (len <= space || grow(p, len) == 0) {
+   if (len < space || grow(p, len + 1) == 0) {
       int offset = p->length;
 
       memcpy(p->buffer + offset, s, len);
       p->buffer[offset + len] = '\0';
-      p->length += len;
+      p->length += len + 1;
 
-      return (uint32_t)offset;
+      return (int)offset;
    }
    return -1;
 }
 
-int intern(PARSE_CONTEXT *ctx, const char *s, size_t len) {
-   int h = hash(ctx->hash_size, s);
-   ENTRY *e = ctx->tbl[h];
-   
-   if (e == NULL) {
-      int off = add_sym(ctx->pool, s, len + 1);
-      if (off == -1) return -1;
-      e = (ENTRY *)malloc(sizeof(ENTRY));
-      if (e == NULL) return -1;
-      e->offset = off;
-      return off;
-   } else {
+const char *symbol_name(const POOL *p, int sym) {
+    if (!p || sym >= p->length || sym < 0) return NULL;
+    return p->buffer + sym;
+}
 
-/*
-         while sym.id <> s do
-            begin
-               if sym.next = nil then
-                  sym.next := symbol.create(s);
-               sym := sym.next;
-            end;
-*/
+ENTRY *create_entry(POOL *p, const char *s, size_t len) {
+   ENTRY *e = (ENTRY *)malloc(sizeof(ENTRY));
+   if (!e) return NULL;
+   int off = add_sym(p, s, len);
+   if (off == -1) {
+      free(e);
+      return NULL;
    }
-   return 0;
+   e->offset = off;
+   e->next = NULL;
+   return e;
+}
+
+int intern(PARSE_CONTEXT *ctx, const char *s, size_t len) {
+   uint32_t h = hash(ctx->hash_size, s, len);
+   ENTRY *head = ctx->tbl[h];
+
+   for (ENTRY *e = head; e != NULL; e = e->next) {
+      const char *current = symbol_name(ctx->pool, e->offset);
+      if (current && strncmp(current, s, len) == 0 && current[len] == '\0')
+         return e->offset;
+   }
+
+   ENTRY *e1 = create_entry(ctx->pool, s, len);
+   if (!e1) return -1;
+
+   /* Prepend to bucket (O(1), no tail pointer needed) */
+   e1->next = head;
+   ctx->tbl[h] = e1;
+   return e1->offset;
 }

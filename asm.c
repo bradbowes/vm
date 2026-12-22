@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "asm.h"
 
 #define HASH_SIZE 65521
@@ -9,7 +10,7 @@ int yyparse(PARSE_CONTEXT *ctx);
 
 int main(int argc, char **argv) {
    ENTRY *tbl[HASH_SIZE] = {NULL};
-   POOL pool;
+   POOL pool = {0};
 
    PARSE_CONTEXT ctx = {tbl, &pool, HASH_SIZE};
 
@@ -25,6 +26,27 @@ int main(int argc, char **argv) {
    }
 
    int status = yyparse(&ctx);
+   
+   char *lbl = pool.buffer;
+   size_t len = strlen(lbl);
+   while (len > 0) {
+      printf("%s\n", lbl);
+      lbl += len + 1;
+      len = strlen(lbl);
+   }
+
+   printf("%d\n", intern(&ctx, "dog", 3));
+   printf("%d\n", intern(&ctx, "dog", 3));
+
+   lbl = pool.buffer;
+   len = strlen(lbl);
+   while (len > 0) {
+      printf("%s\n", lbl);
+      lbl += len + 1;
+      len = strlen(lbl);
+   }
+
+
    fclose(yyin);
    return status;
 }

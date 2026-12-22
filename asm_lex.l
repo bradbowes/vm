@@ -141,7 +141,7 @@ BYTE strtobyte(const char *s) {
 (0|[1-9][0-9]*).[0-9]+     { yylval.r = strtod(yytext, NULL);  return FNUMBER; }
 \"([^\"\\\n]|\\(['"\\nrt]|[x[0-9a-fA-F]{2}))*\"    {
                              yylval.p = (POINTER)yytext; return STRING; }
-[_a-zA-Z][_a-zA-Z0-9]*:    { yylval.s = intern(ctx, yytext, yyleng); return LABEL; }
+[_a-zA-Z][_a-zA-Z0-9]*:    { yylval.s = intern(ctx, yytext, yyleng - 1); return LABEL; }
 [_a-zA-Z][_a-zA-Z0-9]*     { yylval.s = intern(ctx, yytext, yyleng); return ID; }
 
 
