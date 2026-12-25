@@ -87,7 +87,7 @@ ENTRY *create_entry(POOL *p, const char *s, size_t len) {
 }
 
 int intern(PARSE_CONTEXT *ctx, const char *s, size_t len) {
-   uint32_t h = hash(ctx->hash_size, s, len);
+   int h = hash(ctx->hash_size, s, len);
    ENTRY *head = ctx->tbl[h];
 
    for (ENTRY *e = head; e != NULL; e = e->next) {
@@ -99,7 +99,6 @@ int intern(PARSE_CONTEXT *ctx, const char *s, size_t len) {
    ENTRY *e1 = create_entry(ctx->pool, s, len);
    if (!e1) return -1;
 
-   /* Prepend to bucket (O(1), no tail pointer needed) */
    e1->next = head;
    ctx->tbl[h] = e1;
    return e1->offset;

@@ -70,16 +70,19 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ip = code + OFF24(i);
          break;
       case JIDX: {
-         size_t idx = (size_t)IMM16(i) + (size_t)ifp[DST(i)];
+         size_t idx =  (size_t)ifp[DST(i)] + (size_t)IMM16(i);
          size_t target = (size_t)data->i[idx];
          ip = code + target;
          break;
       }      
-      case JZ:
-         if (ifp[DST(i)] == 0) ip = code + IMM16(i);
+      case BRA:
+         ip += IMM16(i);
          break;
-      case JNZ:
-         if (ifp[DST(i)] != 0) ip = code + IMM16(i);
+      case BZ:
+         if (ifp[DST(i)] == 0) ip += IMM16(i);
+         break;
+      case BNZ:
+         if (ifp[DST(i)] != 0) ip += IMM16(i);
          break;
       case ILOCAL:
          isp = ifp + DST(i) + SRC1(i) + SRC2(i);
@@ -110,10 +113,10 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = IMM16(i);
          break;
       case ILDKI:
-         ifp[DST(i)] = data->i[(uint16_t)IMM16(i)];
+         ifp[DST(i)] = data->i[UIMM16(i)];
          break;
       case ILDK:
-         ifp[DST(i)] = data->i[ifp[SRC1(i)]];
+         ifp[DST(i)] = data->i[(size_t)(ifp[SRC1(i)])];
          break;
       case IMOV:
          ifp[DST(i)] = ifp[SRC1(i)];
@@ -245,10 +248,10 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ffp[DST(i)] = fsp[SRC1(i)];
          break;
       case FLDKI:
-         ffp[DST(i)] = data->f[(uint16_t)IMM16(i)];
+         ffp[DST(i)] = data->f[UIMM16(i)];
          break;
       case FLDK:
-         ffp[DST(i)] = data->f[ifp[SRC1(i)]];
+         ffp[DST(i)] = data->f[(size_t)(ifp[(SRC1(i))])];
          break;
       case FMOV:
          ffp[DST(i)] = ffp[SRC1(i)];
@@ -375,10 +378,10 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          pfp[DST(i)] = psp[SRC1(i)];
          break;
       case PLDKI:
-         pfp[DST(i)] = (BYTE *)(data->b + (uint16_t)IMM16(i));
+         pfp[DST(i)] = (BYTE *)(data->b + UIMM16(i));
          break;
       case PLDK:
-         pfp[DST(i)] = (BYTE *)(data->b + ifp[SRC1(i)]);
+         pfp[DST(i)] = (POINTER)(data->b + (size_t)(ifp[(SRC1(i))]));
          break;
       case PMOV:
          pfp[DST(i)] = pfp[SRC1(i)];
@@ -453,29 +456,19 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          break;
       }
       case ALLOC: {
-         INTEGER raw_sz = ifp[SRC1(i)];
-         if (raw_sz < 0)
-            fail("Negative allocation size");
-         size_t sz = (size_t)raw_sz;
-         const BYTE *cur = (const BYTE *)heap_ptr;
-         const BYTE *end = (const BYTE *)top_of_heap;
-         if (sz > (size_t)(end - cur))
+         size_t sz = (WORD)(ifp[SRC1(i)]);
+         if (sz > (size_t)(top_of_heap - heap_ptr))
             fail("Out of memory");
          pfp[DST(i)] = heap_ptr;
-         heap_ptr = (POINTER)(cur + sz);
+         heap_ptr += sz;
          break;
       }
       case ALLOCI: {
-         int16_t raw_sz = IMM16(i);
-         if (raw_sz < 0)
-            fail("Negative allocation size");
-         size_t sz = (size_t)raw_sz;
-         const BYTE *cur = (const BYTE *)heap_ptr;
-         const BYTE *end = (const BYTE *)top_of_heap;
-         if (sz > (size_t)(end - cur))
+         size_t sz = UIMM16(i);
+         if (sz > (size_t)(top_of_heap - heap_ptr))
             fail("Out of memory");
          pfp[DST(i)] = heap_ptr;
-         heap_ptr = (POINTER)(cur + sz);
+         heap_ptr += sz;
          break;
       }
       default:

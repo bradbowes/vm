@@ -26,7 +26,8 @@ int main(int argc, char **argv) {
    }
 
    int status = yyparse(&ctx);
-   
+
+
    char *lbl = pool.buffer;
    size_t len = strlen(lbl);
    while (len > 0) {
@@ -34,18 +35,6 @@ int main(int argc, char **argv) {
       lbl += len + 1;
       len = strlen(lbl);
    }
-
-   printf("%d\n", intern(&ctx, "dog", 3));
-   printf("%d\n", intern(&ctx, "dog", 3));
-
-   lbl = pool.buffer;
-   len = strlen(lbl);
-   while (len > 0) {
-      printf("%s\n", lbl);
-      lbl += len + 1;
-      len = strlen(lbl);
-   }
-
 
    fclose(yyin);
    return status;

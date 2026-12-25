@@ -32,9 +32,9 @@ typedef struct {
    FRAME                   * rstack;
    int                     argc;
    char                    ** argv;
-   BYTE                    * heap;
+   POINTER                 heap;
    size_t                  heap_size;
-   BYTE                    * stack;
+   POINTER                 stack;
    size_t                  stack_size;
 } VM;
 
@@ -46,8 +46,9 @@ typedef enum : BYTE {
    CALL,
    TAILC,
    JIDX,
-   JZ,
-   JNZ,
+   BRA,
+   BZ,
+   BNZ,
    IPUSH,
    ILOCAL,
    IPOP,
@@ -142,7 +143,8 @@ typedef enum : BYTE {
 #define SRC1(i)   ((BYTE)(((i) >> 16) & 0xFF))
 #define SRC2(i)   ((BYTE)(((i) >> 24) & 0xFF))
 #define IMM16(i)  ((int16_t)((i) >> 16))
-#define OFF24(i)  (((int32_t)(i)) >> 8)
+#define UIMM16(i) ((uint16_t)((i) >> 16))
+#define OFF24(i)  (((uint32_t)(i)) >> 8)
 
 int vm_init(VM *vm, size_t heap_mb, int argc, char **argv);
 void vm_free(VM *vm);

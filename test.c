@@ -27,8 +27,8 @@
 #define ipop_(dst, src)             (ENC_R(IPOP, dst, src, 0))
 #define jmp_(offset)                (ENC_J(JMP, offset))
 #define call_(offset)               (ENC_J(CALL, offset))
-#define jz_(dst, offset)            (ENC_I(JZ, dst, offset))
-#define jnz_(dst, offset)           (ENC_I(JNZ, dst, offset))
+#define bz_(dst, offset)            (ENC_I(BZ, dst, offset))
+#define bnz_(dst, offset)           (ENC_I(BNZ, dst, offset))
 #define ieq_(dst, src1, src2)       (ENC_R(IEQ, dst, src1, src2))
 #define ineq_(dst, src1, src2)      (ENC_R(INEQ, dst, src1, src2))
 #define ilt_(dst, src1, src2)       (ENC_R(ILT, dst, src1, src2))
@@ -50,11 +50,10 @@ INSTRUCTION *code = (INSTRUCTION[]) {
 /*  1 */   ilocal_(1, 1, 3),     // 0 = out, 1 = n, 2 = const(1), 3 = cmp, 4 = tmp1, 5 = tmp2
 /*  2 */   ildi_(2, 1),          // const(1)
 /*  3 */   igt_(3, 1, 2),        // cmp = (n > 1)
-/*  4 */   jnz_(1, 7),           // if (cmp) continue
+/*  4 */   bnz_(1, 2),           // if (cmp) continue branch relative to 7
 /*  5 */   ildi_(0, 1),          // return 1
 /*  6 */   ret_(),
-// /*  7 */   dec_(4, 1),           // tmp1 = n - 1
-/*  7 */   isub_(4, 1, 2),          // tmp1 = n - 1
+/*  7 */   isub_(4, 1, 2),       // tmp1 = n - 1
 /*  8 */   ipush_(1, 4),         // arg0 = tmp1
 /*  9 */   call_(1),             // call fact(n - 1)
 /* 10 */   ipop_(5, 0),          // tmp2 = result
