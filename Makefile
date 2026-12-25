@@ -39,4 +39,4 @@ asm_lex.yy.c: asm_parse.tab.h asm_lex.l vm.h asm.h
 	flex -o $@ asm_lex.l
 
 clean:
-	rm -f test asm *.o *.tab.c *.tab.h *.yy.c
+	rm -f test asm *.o *.tab.c *.tab.h *.yy.c *.output

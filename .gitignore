@@ -36,6 +36,7 @@
 *.x86_64
 *.hex
 test
+asm
 
 # Debug files
 *.dSYM/
@@ -55,8 +56,8 @@ dkms.conf
 # debug information files
 *.dwo
 
-#
+# lex/yacc generated files
 *.tab.c
 *.tab.h
 *.yy.c
-
+*.output

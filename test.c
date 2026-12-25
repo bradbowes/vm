@@ -50,7 +50,7 @@ INSTRUCTION *code = (INSTRUCTION[]) {
 /*  1 */   ilocal_(1, 1, 3),     // 0 = out, 1 = n, 2 = const(1), 3 = cmp, 4 = tmp1, 5 = tmp2
 /*  2 */   ildi_(2, 1),          // const(1)
 /*  3 */   igt_(3, 1, 2),        // cmp = (n > 1)
-/*  4 */   bnz_(1, 2),           // if (cmp) continue branch relative to 7
+/*  4 */   bnz_(3, 2),           // if (cmp) continue branch relative to 7
 /*  5 */   ildi_(0, 1),          // return 1
 /*  6 */   ret_(),
 /*  7 */   isub_(4, 1, 2),       // tmp1 = n - 1

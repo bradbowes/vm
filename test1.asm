@@ -2,24 +2,24 @@
 
    jmp main
 fac:
-   ilocal 1 1 3
-   ildi i2 1
-   igt i3 i1 i2
-   bnz i1 continue
-   ildi i0 1
+   ilocal 1 1 3         ; fac (n); locals k, cmp, next, acc
+   ildi i2 1            ; k = 1
+   igt i3 i1 i2         ; cmp = n > k
+   bnz i3 continue      ; if cmp then goto continue
+   ildi i0 1            ; else return n
    ret
 continue:
-   isub i4 i1 i2
-   ipush 1 i4
-   call fac
-   ipop i5 0
-   imul i0 i1 i5
+   isub i4 i1 i2        ; next = n - 1
+   ipush 1 i4           ;
+   call fac             ;
+   ipop i5 0            ; acc = fac (next)
+   imul i0 i1 i5        ; return acc
    ret
 
 main:
-   ilocal 1 0 1
-   ildi i1 5
+   ilocal 1 0 1         ; main (); locals k
+   ildi i1 5            ; k = 5
    ipush 1 i1
    call fac
-   ipop i0 0
+   ipop i0 0            ; return fac (k)
    halt
