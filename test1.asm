@@ -23,3 +23,8 @@ main:
    call fac
    ipop i0 0            ; return fac (k)
    halt
+
+
+msg: sconst "Hello, world!\nHow are you?\n"
+n: iconst 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+f: fconst 1.634624573

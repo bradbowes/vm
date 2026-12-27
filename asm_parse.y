@@ -6,10 +6,6 @@
 #include "asm.h"
 
 extern int yylineno;
-extern int yyparse(PARSE_CONTEXT *ctx);
-extern FILE* yyin;
-extern void yyerror(PARSE_CONTEXT *ctx, const char*);
-extern int yylex(PARSE_CONTEXT *ctx);
 %}
 
 %union {
@@ -59,6 +55,7 @@ line:
    | instruction EOL
    | LABEL data EOL
    | data EOL
+   | error EOL                     { yyerrok; }
    | EOL
    ;
 

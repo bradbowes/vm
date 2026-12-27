@@ -3,15 +3,7 @@
 #include "asm.h"
 #include "asm_parse.tab.h"
 #define YY_DECL int yylex(PARSE_CONTEXT *ctx)
-extern void yyerror(PARSE_CONTEXT *ctx, const char*);
 
-BYTE strtobyte(PARSE_CONTEXT *ctx, const char *s) {
-   errno = 0;
-   unsigned long val = strtoul(s, NULL, 10);
-   if (errno == ERANGE || val > UINT8_MAX)
-      yyerror(ctx, "Integer out of range for BYTE");
-   return (BYTE)(val & 0xFF);
-}
 %}
 
 %option yylineno
@@ -136,14 +128,17 @@ BYTE strtobyte(PARSE_CONTEXT *ctx, const char *s) {
 (?i:fconst)          { return FCONST; }
 (?i:sconst)          { return SCONST; }
 
-,                    { return yytext[0]; }
 
-0|[1-9][0-9]*              { yylval.i = strtoll(yytext, NULL, 0); return NUMBER; }
-0x[0-9a-fA-F]+             { yylval.i = strtoll(yytext, NULL, 0); return NUMBER; }
-(0|[1-9][0-9]*)\.[0-9]+     { yylval.r = strtod(yytext, NULL);  return FNUMBER; }
+-?0|[1-9][0-9]*              { yylval.i = strtoll(yytext, NULL, 0); return NUMBER; }
+-?0x[0-9a-fA-F]+             { yylval.i = strtoll(yytext, NULL, 0); return NUMBER; }
+-?(0|[1-9][0-9]*)\.[0-9]+    { yylval.r = strtod(yytext, NULL);  return FNUMBER; }
 
 [_a-zA-Z][_a-zA-Z0-9]*:    { yylval.s = intern(ctx, yytext, yyleng - 1); return LABEL; }
 [_a-zA-Z][_a-zA-Z0-9]*     { yylval.s = intern(ctx, yytext, yyleng); return ID; }
 
+\"([^"\n\\]|\\[^\n])*\"    { yylval.s = intern_literal(ctx, yytext + 1, yyleng - 2);
+                             return STRING; }
+
 .                    { yyerror(ctx, "Bad character"); }
+
 %%

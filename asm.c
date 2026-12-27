@@ -1,12 +1,20 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 #include "asm.h"
 
 #define HASH_SIZE 65521
 
-extern FILE *yyin;
-int yyparse(PARSE_CONTEXT *ctx);
+
+
+BYTE strtobyte(PARSE_CONTEXT *ctx, const char *s) {
+   errno = 0;
+   unsigned long val = strtoul(s, NULL, 10);
+   if (errno == ERANGE || val > UINT8_MAX)
+      yyerror(ctx, "Integer out of range for BYTE");
+   return (BYTE)(val & 0xFF);
+}
+
 
 int main(int argc, char **argv) {
    ENTRY *tbl[HASH_SIZE] = {NULL};
@@ -26,7 +34,6 @@ int main(int argc, char **argv) {
    }
 
    int status = yyparse(&ctx);
-
 
    char *lbl = pool.buffer;
    size_t len = strlen(lbl);
