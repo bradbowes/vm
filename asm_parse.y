@@ -9,6 +9,7 @@ extern int yylineno;
 %}
 
 %union {
+   OP_CODE  o;
    BYTE     b;
    INTEGER  i;
    WORD     w;
@@ -22,7 +23,8 @@ extern int yylineno;
 %token      EOL ICONST FCONST SCONST
 
 %token <b>  I_REG F_REG P_REG
-            OP_0 OP_J OP_JR OP_JRC 
+            
+%token <o>  OP_0 OP_J OP_JR OP_JRC 
             OP_LOCAL OP_PUSHI OP_PUSHF OP_PUSHP OP_POPI OP_POPF OP_POPP
             OP_RI_RI OP_RI_RI_RI 
             OP_RI_IMM16 OP_RI_UIMM16

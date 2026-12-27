@@ -26,5 +26,7 @@ main:
 
 
 msg: sconst "Hello, world!\nHow are you?\n"
-n: iconst 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+sconst "Mary had a little lamb."
+
+n: iconst -42
 f: fconst 1.634624573

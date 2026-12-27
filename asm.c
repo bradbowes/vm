@@ -3,7 +3,7 @@
 #include <errno.h>
 #include "asm.h"
 
-#define HASH_SIZE 65521
+#define HASH_SIZE 4093
 
 
 
@@ -15,12 +15,17 @@ BYTE strtobyte(PARSE_CONTEXT *ctx, const char *s) {
    return (BYTE)(val & 0xFF);
 }
 
+void err(void *userdata, const char *msg) {
+   PARSE_CONTEXT *ctx = userdata;
+   if (ctx) ctx->err_count++;
+   yyerror(ctx, msg);
+}
 
 int main(int argc, char **argv) {
    ENTRY *tbl[HASH_SIZE] = {NULL};
    POOL pool = {0};
 
-   PARSE_CONTEXT ctx = {tbl, &pool, HASH_SIZE};
+   PARSE_CONTEXT ctx = { tbl, NULL, &pool, HASH_SIZE, err, 0 };
 
    if (argc < 2) {
       fprintf(stderr, "Usage: %s <input_file>\n", argv[0]);
