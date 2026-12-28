@@ -134,7 +134,9 @@ typedef enum : BYTE {
    BPLD,
    BPST,
    ALLOC,
-   ALLOCI
+   ALLOCI,
+   SYS,
+   OP_COUNT
 } OP_CODE;
 
 

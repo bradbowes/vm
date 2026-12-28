@@ -6,6 +6,9 @@
 #include "asm.h"
 
 extern int yylineno;
+
+int asm_line = -1;
+
 %}
 
 %union {
@@ -52,9 +55,9 @@ lines:
    ;
    
 line:
-     LABEL EOL
-   | LABEL instruction EOL
-   | instruction EOL
+     LABEL EOL                     { register_sym(ctx, $1, asm_line + 1); }
+   | LABEL instruction EOL         { register_sym(ctx, $1, ++asm_line); }
+   | instruction EOL               { asm_line++; }
    | LABEL data EOL
    | data EOL
    | error EOL                     { yyerrok; }

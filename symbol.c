@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include "asm.h"
 
 #define INITIAL_CAPACITY 256
@@ -7,7 +8,7 @@
 #define ESCAPE_BUFFER_SIZE 256
 
 static int hash(uint32_t hash_size, const char* s, size_t len) {
-   unsigned int h = 2166136261;
+   uint32_t h = 2166136261;
 
    for (int i = 0; i < len; i++) {
       h ^= (uint8_t)(s[i]);

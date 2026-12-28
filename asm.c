@@ -23,9 +23,10 @@ void err(void *userdata, const char *msg) {
 
 int main(int argc, char **argv) {
    ENTRY *tbl[HASH_SIZE] = {NULL};
+   SYMBOL *symtab[HASH_SIZE] = {NULL};
    POOL pool = {0};
 
-   PARSE_CONTEXT ctx = { tbl, NULL, &pool, HASH_SIZE, err, 0 };
+   PARSE_CONTEXT ctx = { tbl, symtab, &pool, HASH_SIZE, err, 0 };
 
    if (argc < 2) {
       fprintf(stderr, "Usage: %s <input_file>\n", argv[0]);

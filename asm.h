@@ -38,6 +38,9 @@ int intern(PARSE_CONTEXT *, const char *, size_t);
 int intern_literal(PARSE_CONTEXT *, const char *, size_t);
 const char *symbol_name(const POOL *, int);
 void free_pool(PARSE_CONTEXT *);
+int register_sym(PARSE_CONTEXT *, int, int);
+SYMBOL *lookup_sym(PARSE_CONTEXT *, int);
+
 
 extern int yyparse(PARSE_CONTEXT *ctx);
 extern FILE* yyin;

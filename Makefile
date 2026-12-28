@@ -8,7 +8,7 @@ all: test asm
 test: init.o exec.o test.o
 	$(CC) -o $@ $^
 
-asm: asm.o asm_lex.o asm_parse.o symbol.o
+asm: asm.o asm_lex.o asm_parse.o symbol.o symtab.o
 	$(CC) -o $@ $^
 
 init.o: init.c vm.h
@@ -18,6 +18,9 @@ exec.o: exec.c vm.h
 	$(CC) -c $< $(CFLAGS)
 
 symbol.o: symbol.c asm.h
+	$(CC) -c $< $(CCFLAGS)
+	
+symtab.o: symtab.c asm.h
 	$(CC) -c $< $(CCFLAGS)
 
 test.o: test.c vm.h
