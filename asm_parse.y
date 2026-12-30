@@ -7,8 +7,8 @@
 
 extern int yylineno;
 
-int code_ptr = 0;
-int data_ptr = 0;
+size_t code_ptr = 0;
+size_t data_ptr = 0;
 
 %}
 
@@ -41,19 +41,12 @@ int data_ptr = 0;
 %token <s>  LABEL_TOK ID_TOK
 %token <s>  STRING_TOK
 
-
 %start prog
-
 
 %%
 
 prog:
-     doc sections
-   ;
-   
-doc:
-     EOL_TOK
-   | doc EOL_TOK
+     sections
    ;
    
 sections:
@@ -89,7 +82,6 @@ text_line:
    | LABEL_TOK instruction EOL_TOK     { register_sym(ctx, $1, code_ptr++); }
    | instruction EOL_TOK               { code_ptr++; }
    | error EOL_TOK                     { yyerrok; }
-   | EOL_TOK
    ;
 
 data_line:
@@ -97,7 +89,6 @@ data_line:
    | LABEL_TOK data EOL_TOK            { register_sym(ctx, $1, data_ptr); }
    | data EOL_TOK                      
    | error EOL_TOK                     { yyerrok; }
-   | EOL_TOK
    ;
 
 data:
@@ -105,11 +96,12 @@ data:
    | WCONST_TOK NUM_TOK                { data_ptr += 8; }
    | FCONST_TOK FNUM_TOK               { data_ptr += 8; }
    | SCONST_TOK STRING_TOK             {
-         /* 8 bytes gc header, string padded to 8 byte alignment */
+         /* 8 bytes gc header, string length + 1 (0 terminate)
+            padded to 8 byte alignment */
          /* TODO: add separate string literal pool with length header
             to account for strings containing \0,
             avoid strlen O(n) calculation during parse */
-         data_ptr += (8 + strlen(symbol_name(ctx->pool, $2)) + 7 & ~7); 
+         data_ptr += (size_t)((8 + strlen(symbol_name(ctx->pool, $2)) + 1 + 7) & ~7); 
       }
    ;
     
@@ -151,4 +143,3 @@ void yyerror(PARSE_CONTEXT *ctx, const char *s) {
    (void)ctx;
    fprintf(stderr, "Line %d: %s\n", yylineno, s);
 }
-
