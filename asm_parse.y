@@ -9,7 +9,6 @@ extern int yylineno;
 
 size_t code_ptr = 0;
 size_t data_ptr = 0;
-
 %}
 
 %union {

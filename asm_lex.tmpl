@@ -10,7 +10,7 @@
 %option noyywrap
 
 %%
-^[\t\r ]*(;[^\n]*)?\n    /* ignore blank lines */ ;
+^[\t\r ]*(;[^\n]*)?\n   /* ignore blank lines */ ;
 [\t\r ]+                /* ignore whitespace */ ;
 ;[^\n]*                 /* ignore comment */ ;
 \n                      { return EOL_TOK; }
