@@ -39,7 +39,7 @@ int data_ptr = 0;
 %token <i>  NUM_TOK
 %token <r>  FNUM_TOK
 %token <s>  LABEL_TOK ID_TOK
-%token <p>  STRING_TOK
+%token <s>  STRING_TOK
 
 
 %start prog

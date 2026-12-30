@@ -41,14 +41,12 @@ asm_parse.tab.c asm_parse.tab.h: asm_parse.y vm.h asm.h
 asm_lex.yy.c: asm_parse.tab.h asm_lex.l vm.h asm.h
 	flex -o $@ asm_lex.l
 
-asm_lex.l: lexer_opcode_gen asm_lex.template
-	 awk '/---GENERATED-CODE-HERE---/ { system("./lexer_opcode_gen"); next } 1' \
-	 asm_lex.template > asm_lex.l
-	 
-lexer_opcode_gen: lexer_opcode_gen.c opcode.def
-	cc -o $@ $< $(CFLAGS)
+asm_lex.l: lexer_opcode_gen asm_lex.tmpl lexer_opcode_gen.c opcode.def
+	$(CC) -o opcodes lexer_opcode_gen.c $(CFLAGS)
+	awk '/---GENERATED-CODE-HERE---/ { system("./opcodes"); next } 1' \
+	asm_lex.tmpl > $@
+	rm -f opcodes
 
 
 clean:
-	rm -f test asm *.o *.tab.c *.tab.h *.yy.c *.output asm_lex.l \
-	lexer_opcode_gen
+	rm -f test asm *.o *.tab.c *.tab.h *.yy.c *.output asm_lex.l
