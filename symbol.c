@@ -65,7 +65,7 @@ static int add_sym(PARSE_CONTEXT *ctx, const char *s, size_t len) {
    POOL *p = ctx->pool;
    size_t space = p->capacity - p->length;
 
-   if (space >= len + 1 || grow(ctx, len + 1) == 0) {
+   if (space > len || grow(ctx, len + 1) == 0) {
       int offset = p->length;
 
       memcpy(p->buffer + offset, s, len);
