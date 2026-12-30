@@ -37,7 +37,7 @@
 *.hex
 test
 asm
-lexer_opcode_gen
+gen_lex_opcodes
 
 # Debug files
 *.dSYM/
