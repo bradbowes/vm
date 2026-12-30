@@ -1,0 +1,67 @@
+%{
+#include "vm.h"
+#include "asm.h"
+#include "asm_parse.tab.h"
+#define YY_DECL int yylex(PARSE_CONTEXT *ctx)
+%}
+
+%option yylineno
+%option nounput noinput
+%option noyywrap
+
+%%
+
+[\t\r ]+             /* ignore whitespace */ ;
+;[^\n]*              /* ignore comment */ ;
+\n                   { return EOL_TOK; }
+
+(?i:.text)           { return TEXT_TOK; }
+(?i:.data)           { return DATA_TOK; }
+
+(?i:.int)            { return ICONST_TOK; }
+(?i:.word)           { return WCONST_TOK; }
+(?i:.real)           { return FCONST_TOK; }
+(?i:.string)         { return SCONST_TOK; }
+
+
+(?i:i)(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])     { yylval.b = strtobyte(ctx, yytext + 1);
+                                                        return IREG_TOK; }
+
+(?i:f)(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])     { yylval.b = strtobyte(ctx, yytext + 1);
+                                                        return FREG_TOK; }
+
+(?i:p)(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])     { yylval.b = strtobyte(ctx, yytext + 1);
+                                                        return PREG_TOK; }
+
+(?i:[ifp])[0-9]+     { ctx->error(ctx, "Bad register format"); }
+
+
+---GENERATED-CODE-HERE---
+
+
+-?(0|[1-9][0-9]*)             { yylval.i = strtoll(yytext, NULL, 0); return NUM_TOK; }
+-?(0x[0-9a-fA-F]+)            { yylval.i = strtoll(yytext, NULL, 0); return NUM_TOK; }
+-?((0|[1-9][0-9]*)\.[0-9]+)   { yylval.r = strtod(yytext, NULL);  return FNUM_TOK; }
+
+[_a-zA-Z][_a-zA-Z0-9]*:    {
+   yylval.s = intern(ctx, yytext, yyleng - 1); return LABEL_TOK;
+}
+
+[_a-zA-Z][_a-zA-Z0-9]*     {
+   yylval.s = intern(ctx, yytext, yyleng); return ID_TOK;
+}
+
+\"([^"\n\\]|\\[^\n])*\"    {
+   yylval.s = intern_literal(ctx, yytext + 1, yyleng - 2);
+   return STRING_TOK;
+}
+
+<<EOF>>              {
+   static int eol = 0;
+   if (!eol) { eol = 1; return EOL_TOK; }
+   yyterminate();
+}
+
+.                    { ctx->error(ctx, "Bad character"); }
+
+%%

@@ -7,7 +7,8 @@
 
 extern int yylineno;
 
-int asm_line = -1;
+int code_ptr = -1;
+int data_ptr = -1;
 
 %}
 
@@ -23,9 +24,9 @@ int asm_line = -1;
 
 %param { PARSE_CONTEXT *ctx }
 
-%token      EOL ICONST FCONST SCONST
+%token      TEXT_TOK DATA_TOK EOL_TOK ICONST_TOK WCONST_TOK FCONST_TOK SCONST_TOK
 
-%token <b>  I_REG F_REG P_REG
+%token <b>  IREG_TOK FREG_TOK PREG_TOK
             
 %token <o>  OP_0 OP_J OP_JR OP_JRC 
             OP_LOCAL OP_PUSHI OP_PUSHF OP_PUSHP OP_POPI OP_POPF OP_POPP
@@ -35,10 +36,11 @@ int asm_line = -1;
             OP_RI_RF OP_RI_RF_RF OP_RP_RP OP_RP_UIMM16 OP_RP_RI
             OP_RI_RP_RI OP_RF_RP_RI OP_RP_RP_RI OP_RI_RP_RP OP_RI_RP
             
-%token <i>  NUMBER
-%token <r>  FNUMBER
-%token <s>  LABEL ID
-%token <p>  STRING
+%token <i>  NUM_TOK
+%token <r>  FNUM_TOK
+%token <s>  LABEL_TOK ID_TOK
+%token <p>  STRING_TOK
+
 
 %start prog
 
@@ -46,60 +48,95 @@ int asm_line = -1;
 %%
 
 prog:
-     lines
+     doc sections
    ;
    
-lines:
-     line
-   | lines line
+doc:
+     EOL_TOK
+   | doc EOL_TOK
    ;
    
-line:
-     LABEL EOL                     { register_sym(ctx, $1, asm_line + 1); }
-   | LABEL instruction EOL         { register_sym(ctx, $1, ++asm_line); }
-   | instruction EOL               { asm_line++; }
-   | LABEL data EOL
-   | data EOL
-   | error EOL                     { yyerrok; }
-   | EOL
+sections:
+     section
+   | sections section
+   ;
+   
+section:
+     text_section
+   | data_section
+   ;
+   
+text_section:
+     TEXT_TOK EOL_TOK text_lines
+   ;
+   
+data_section:
+     DATA_TOK EOL_TOK data_lines
+   ;
+   
+text_lines:
+     text_line
+   | text_lines text_line
+   ;
+   
+data_lines:
+     data_line
+   | data_lines data_line
+   ;
+   
+text_line:
+     LABEL_TOK EOL_TOK                 { register_sym(ctx, $1, code_ptr + 1); }
+   | LABEL_TOK instruction EOL_TOK     { register_sym(ctx, $1, ++code_ptr); }
+   | instruction EOL_TOK               { code_ptr++; }
+   | error EOL_TOK                     { yyerrok; }
+   | EOL_TOK
+   ;
+
+data_line:
+     LABEL_TOK EOL_TOK                 { register_sym(ctx, $1, data_ptr + 1); }
+   | LABEL_TOK data EOL_TOK            { register_sym(ctx, $1, ++data_ptr); }
+   | data EOL_TOK                      { data_ptr++; }
+   | error EOL_TOK                     { yyerrok; }
+   | EOL_TOK
    ;
 
 data:
-     ICONST NUMBER
-   | FCONST FNUMBER
-   | SCONST STRING
+     ICONST_TOK NUM_TOK
+   | WCONST_TOK NUM_TOK
+   | FCONST_TOK FNUM_TOK
+   | SCONST_TOK STRING_TOK
    ;
     
 instruction:
      OP_0
-   | OP_RI_RI I_REG I_REG
-   | OP_RI_RI_RI I_REG I_REG I_REG
-   | OP_J ID
-   | OP_JR ID
-   | OP_JRC I_REG ID
-   | OP_RI_IMM16 I_REG NUMBER
-   | OP_RI_UIMM16 I_REG NUMBER
-   | OP_RF_RF F_REG F_REG
-   | OP_RF_RF_RF F_REG F_REG F_REG
-   | OP_RF_UIMM16 F_REG NUMBER
-   | OP_RF_RI F_REG I_REG
-   | OP_RI_RF I_REG F_REG
-   | OP_RI_RF_RF I_REG F_REG F_REG
-   | OP_RP_RP P_REG P_REG
-   | OP_RP_UIMM16 P_REG NUMBER
-   | OP_RP_RI P_REG I_REG
-   | OP_RI_RP_RI I_REG P_REG I_REG
-   | OP_RF_RP_RI F_REG P_REG I_REG
-   | OP_RP_RP_RI P_REG P_REG I_REG
-   | OP_RI_RP_RP I_REG P_REG P_REG
-   | OP_RI_RP I_REG P_REG
-   | OP_LOCAL NUMBER NUMBER NUMBER
-   | OP_PUSHI NUMBER I_REG
-   | OP_POPI I_REG NUMBER
-   | OP_PUSHF NUMBER F_REG
-   | OP_POPF F_REG NUMBER
-   | OP_PUSHP NUMBER P_REG
-   | OP_POPP P_REG NUMBER
+   | OP_RI_RI IREG_TOK IREG_TOK
+   | OP_RI_RI_RI IREG_TOK IREG_TOK IREG_TOK
+   | OP_J ID_TOK
+   | OP_JR ID_TOK
+   | OP_JRC IREG_TOK ID_TOK
+   | OP_RI_IMM16 IREG_TOK NUM_TOK
+   | OP_RI_UIMM16 IREG_TOK NUM_TOK
+   | OP_RF_RF FREG_TOK FREG_TOK
+   | OP_RF_RF_RF FREG_TOK FREG_TOK FREG_TOK
+   | OP_RF_UIMM16 FREG_TOK NUM_TOK
+   | OP_RF_RI FREG_TOK IREG_TOK
+   | OP_RI_RF IREG_TOK FREG_TOK
+   | OP_RI_RF_RF IREG_TOK FREG_TOK FREG_TOK
+   | OP_RP_RP PREG_TOK PREG_TOK
+   | OP_RP_UIMM16 PREG_TOK NUM_TOK
+   | OP_RP_RI PREG_TOK IREG_TOK
+   | OP_RI_RP_RI IREG_TOK PREG_TOK IREG_TOK
+   | OP_RF_RP_RI FREG_TOK PREG_TOK IREG_TOK
+   | OP_RP_RP_RI PREG_TOK PREG_TOK IREG_TOK
+   | OP_RI_RP_RP IREG_TOK PREG_TOK PREG_TOK
+   | OP_RI_RP IREG_TOK PREG_TOK
+   | OP_LOCAL NUM_TOK NUM_TOK NUM_TOK
+   | OP_PUSHI NUM_TOK IREG_TOK
+   | OP_POPI IREG_TOK NUM_TOK
+   | OP_PUSHF NUM_TOK FREG_TOK
+   | OP_POPF FREG_TOK NUM_TOK
+   | OP_PUSHP NUM_TOK PREG_TOK
+   | OP_POPP PREG_TOK NUM_TOK
    ;
 
 %%

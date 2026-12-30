@@ -1,5 +1,7 @@
 ; FACTORIAL
 
+.text
+
    jmp main
 fac:
    ilocal 1 1 3         ; fac (n); locals k, cmp, next, acc
@@ -24,9 +26,13 @@ main:
    ipop i0 0            ; return fac (k)
    halt
 
+;----------------------
 
-msg: sconst "Hello, world!\nHow are you?\n"
-sconst "Mary had a little lamb."
+.data
 
-n: iconst -42
-f: fconst 1.634624573
+msg:
+   .string   "Hello, world!\nHow are you?\n"
+   .string        "Mary had a little lamb."
+
+n: .int        42
+f: .real       1.634624573

@@ -37,6 +37,7 @@
 *.hex
 test
 asm
+lexer_opcode_gen
 
 # Debug files
 *.dSYM/
@@ -61,3 +62,4 @@ dkms.conf
 *.tab.h
 *.yy.c
 *.output
+asm_lex.l

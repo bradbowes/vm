@@ -395,7 +395,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
       case PNUL:
          ifp[DST(i)] = pfp[SRC1(i)] == 0;
          break;
-      case PLD: {
+      case IPLD: {
          const INTEGER *base = (const INTEGER *)pfp[SRC1(i)];
          check_null(base);
          INTEGER val;
@@ -403,7 +403,7 @@ INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
          ifp[DST(i)] = val;
          break;
       }
-      case PST: {
+      case IPST: {
          INTEGER *base = (INTEGER *)pfp[SRC1(i)];
          check_null(base);
          INTEGER val = ifp[DST(i)];
