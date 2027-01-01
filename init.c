@@ -8,7 +8,7 @@
 #define P_STACK_BYTES     (STACK_SIZE * sizeof(POINTER))
 #define R_STACK_BYTES     (STACK_SIZE * sizeof(FRAME))
 
-int vm_init(VM *vm, size_t heap_mb, int argc, char **argv) {
+int init_vm(VM *vm, size_t heap_mb, int argc, char **argv) {
 
    long ps = sysconf(_SC_PAGESIZE);
    if (ps <= 0) return -1;
@@ -59,7 +59,7 @@ fail:
    return -1;
 }
 
-void vm_free (VM *vm) {
+void free_vm(VM *vm) {
    if (!vm || !vm->stack) return;
    munmap(vm->stack, vm->stack_size);
    memset(vm, 0, sizeof(VM));

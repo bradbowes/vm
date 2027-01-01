@@ -40,7 +40,7 @@ typedef struct {
 } VM;
 
 typedef enum : BYTE {
-#define X(name, junk) name##_OP,
+#define X(name, _) name##_OP,
 OP_CODE_LIST
 #undef X
 } OP_CODE;
@@ -54,8 +54,8 @@ OP_CODE_LIST
 #define UIMM16(i) ((uint16_t)((i) >> 16))
 #define OFF24(i)  (((uint32_t)(i)) >> 8)
 
-int vm_init(VM *vm, size_t heap_mb, int argc, char **argv);
-void vm_free(VM *vm);
+int init_vm(VM *vm, size_t heap_mb, int argc, char **argv);
+void free_vm(VM *vm);
 INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data);
 void print_ins (INSTRUCTION i);
 

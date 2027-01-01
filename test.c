@@ -71,12 +71,12 @@ INSTRUCTION *code = (INSTRUCTION[]) {
 
 int main(int argc, char **argv) {
    VM vm;
-   if (vm_init(&vm, 0, argc, argv) != 0) {
+   if (init_vm(&vm, 0, argc, argv) != 0) {
       fprintf(stderr, "VM initialization failed\n");
       exit(1);
    }
    
    printf("%lld\n", vm_exec(&vm, code, NULL));
-   vm_free(&vm);
+   free_vm(&vm);
    return 0;
 }

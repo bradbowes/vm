@@ -24,26 +24,26 @@ static inline void check_zero(INTEGER n) {
 INTEGER vm_exec(VM *vm, const INSTRUCTION *code, const DATA *data) {
 
    static const void *jmp_tbl[] = {
-   #define X(name, junk) [name##_OP] = &&L_##name,
+   #define X(name, _) &&L_##name,
    OP_CODE_LIST
    #undef X
    };
 
-   INSTRUCTION i;   
-   #define NEXT { i = *ip++; goto *jmp_tbl[OP(i)]; }
+   const INSTRUCTION    * restrict ip = code;
+   INTEGER              * restrict ifp = vm->istack;
+   REAL                 * restrict ffp = vm->fstack;
+   POINTER              * restrict pfp = vm->pstack;
 
-   const INSTRUCTION *ip = code;
-   INTEGER *ifp = vm->istack;
-   REAL *ffp = vm->fstack;
-   POINTER *pfp = vm->pstack;
-
-   INTEGER *isp = ifp;
-   REAL *fsp = ffp;
-   POINTER *psp = pfp;
-   FRAME *rsp = vm->rstack;
+   INTEGER              * restrict isp = ifp;
+   REAL                 * restrict fsp = ffp;
+   POINTER              * restrict psp = pfp;
+   FRAME                * restrict rsp = vm->rstack;
 
    POINTER heap_ptr = vm->heap;
    const POINTER top_of_heap = heap_ptr + vm->heap_size;
+
+   INSTRUCTION i;
+   #define NEXT { i = *ip++; goto *jmp_tbl[OP(i)]; }
    
    NEXT;
 
